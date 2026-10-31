@@ -1,0 +1,12 @@
+---
+import { profile } from '../data/profile';
+---
+<footer>
+  <div class="wrap">
+    <p class="muted">© {new Date().getFullYear()} {profile.name}. Source on <a href={profile.links.github}>GitHub</a>.</p>
+  </div>
+</footer>
+<style>
+  footer { border-top: 1px solid var(--border); padding-block: 1.5rem; }
+  p { margin: 0; font-size: 0.9rem; }
+</style>

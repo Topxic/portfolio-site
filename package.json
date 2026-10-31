@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "sync-demos": "node scripts/sync-demos.mjs",
+    "cv": "node scripts/make-cv-pdf.mjs"
+  },
+  "dependencies": {
+    "astro": "7.3.8"
+  }
+}

@@ -1,0 +1,66 @@
+---
+// Print-optimised CV rendered from the same content as the site; `npm run cv` turns it into
+// public/cv.pdf so the two never drift apart.
+import { getCollection } from 'astro:content';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const skills = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+const showcases = (await getCollection('showcases')).sort((a, b) => a.data.order - b.data.order);
+const { github, email, linkedin } = profile.links;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{profile.name}: CV</title>
+  </head>
+  <body>
+    <main class="cv">
+      <header>
+        <h1>{profile.name}</h1>
+        <p class="title">{profile.title}</p>
+        <p class="contact">
+          {[email, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && ' · '}{l!.replace('mailto:', '').replace('https://', '')}</>)}
+        </p>
+      </header>
+      <section><h2>Profile</h2>{profile.about.map((p) => <p>{p}</p>)}</section>
+      <section>
+        <h2>Experience</h2>
+        {experience.map((e) => (
+          <div class="job">
+            <h3>{e.data.role}</h3>
+            <p class="meta">{e.data.company} · {e.data.period}</p>
+            <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+      <section>
+        <h2>Skills</h2>
+        {skills.map((g) => <p><strong>{g.data.group}:</strong> {g.data.items.map((i) => i.name).join(', ')}</p>)}
+      </section>
+      <section>
+        <h2>Projects</h2>
+        <ul>{showcases.map((s) => <li><strong>{s.data.title}</strong>: {s.data.summary}</li>)}</ul>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  body { background: #fff; color: #111; }
+  .cv section { padding-block: 0; }
+  .cv { max-width: 46rem; margin: 0 auto; padding: 2rem 1.5rem; font-size: 0.95rem; line-height: 1.5; }
+  .cv h1 { font-size: 2rem; margin: 0; }
+  .cv .title { font-size: 1.1rem; margin: 0.2rem 0; }
+  .cv .contact, .cv .meta { color: #555; margin: 0 0 0.4rem; }
+  .cv h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #bbb; padding-bottom: 0.2rem; margin-top: 1.4rem; }
+  .cv h3 { font-size: 1rem; margin: 0.8rem 0 0; }
+  .cv ul { margin: 0.3rem 0; }
+  .cv .job { break-inside: avoid; }
+  @page { size: A4; margin: 14mm; }
+  @media print { .cv { padding: 0; max-width: none; } }
+</style>

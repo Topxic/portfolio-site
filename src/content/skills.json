@@ -1,0 +1,24 @@
+[
+  { "id": "graphics", "group": "Graphics APIs and shading", "order": 1, "items": [
+    { "name": "OpenGL 4.3+", "shows": ["smoke3d", "pathtracer", "cloud"] },
+    { "name": "WebGPU / WGSL", "shows": ["smoke3d", "smoke2d", "cloud", "pathtracer"] },
+    { "name": "GLSL, SPIR-V cross-compilation", "shows": [] }
+  ]},
+  { "id": "compute", "group": "GPU compute", "order": 2, "items": [
+    { "name": "Compute shaders, storage buffers, atomics", "shows": ["smoke3d", "cloud"] },
+    { "name": "Fluid simulation (MAC grid, pressure solve)", "shows": ["smoke3d", "smoke2d"] },
+    { "name": "Procedural noise on the GPU", "shows": ["cloud"] }
+  ]},
+  { "id": "rendering", "group": "Rendering techniques", "order": 3, "items": [
+    { "name": "Ray marching and volume rendering", "shows": ["smoke3d", "cloud"] },
+    { "name": "Path tracing, signed distance fields", "shows": ["pathtracer"] }
+  ]},
+  { "id": "vision", "group": "Computer vision", "order": 4, "items": [
+    { "name": "Automotive computer vision and pre-development", "shows": [] }
+  ]},
+  { "id": "engineering", "group": "Languages and tooling", "order": 5, "items": [
+    { "name": "C++20", "shows": ["smoke3d", "smoke2d", "cloud", "pathtracer"] },
+    { "name": "CMake, Conan, Emscripten", "shows": [] },
+    { "name": "Dear ImGui, glm, nlohmann/json", "shows": [] }
+  ]}
+]

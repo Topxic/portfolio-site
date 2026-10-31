@@ -1,0 +1,32 @@
+# Builds the site and deploys it to Cloudflare Pages. NOT YET RUN: needs the repository secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, a Pages project named `portfolio-site`, and a
+# way to get the demo bundles (see the "Fetch demos" step).
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://example.com # TODO: your domain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+
+      # The demo bundles are built by the showcases repo (web-release) and are not committed here.
+      # TODO: publish them as a release asset or workflow artifact there, then download and unpack
+      # into public/demos/<app>/ (the layout `npm run sync-demos` produces).
+      - name: Fetch demos
+        run: echo "TODO: download the showcases web build into public/demos"
+
+      - run: npm run build
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=portfolio-site

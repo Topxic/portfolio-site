@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from 'astro:content';
+const entries = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+<ol class="timeline">
+  {rendered.map(({ e, Content }) => (
+    <li class="card">
+      <h3>
+        {e.data.role}
+        {e.data.placeholder && <span class="badge" title="Replace this entry with your real details">placeholder</span>}
+      </h3>
+      <p class="muted meta">{e.data.company} · {e.data.period}</p>
+      <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>
+      <div class="body"><Content /></div>
+      <ul class="tags" aria-label="Technologies">{e.data.tech.map((t) => <li>{t}</li>)}</ul>
+    </li>
+  ))}
+</ol>
+<style>
+  .timeline { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+  .meta { margin-bottom: 0.6rem; }
+  .body :global(p) { color: var(--muted); font-size: 0.95rem; }
+</style>

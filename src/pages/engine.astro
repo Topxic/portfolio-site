@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="The darling-engine" description="A small rendering engine with one API over OpenGL and WebGPU, and the shader pipeline that makes it work.">
+  <section><div class="wrap"><div class="prose">
+    <h1>darling-engine</h1>
+    <p class="lead muted">One C++ code base, one rendering API, two backends: OpenGL 4.3 on the desktop and WebGPU in the browser.</p>
+    <p><a class="btn secondary" href="https://github.com/Topxic/darling-engine">Source on GitHub</a></p>
+
+    <h2>Layers</h2>
+    <figure class="layers" aria-label="Engine layers">
+      <div class="layer app">Applications: smoke3d · smoke2d · cloud · pathtracer</div>
+      <div class="layer">Engine core: camera and controls · PropertySystem · ImGui · App loop</div>
+      <div class="layer rhi">RHI: Device · Buffer · Texture · BindGroup · pipelines · command encoders</div>
+      <div class="split">
+        <div class="layer gl">OpenGL 4.3 backend<small>GLFW window</small></div>
+        <div class="layer wg">WebGPU backend<small>emscripten canvas</small></div>
+      </div>
+    </figure>
+
+    <h2>An API shaped like WebGPU</h2>
+    <p>The abstraction follows the WebGPU and Vulkan model: immutable pipelines, bind groups and command
+       encoders. That maps onto OpenGL easily; the reverse, retrofitting OpenGL's global state machine onto
+       immutable pipelines, does not work well. Bind groups are cheap to swap, so ping-pong buffers are two
+       prebuilt bind groups. Dynamic uniform offsets are part of the API because the pressure solver needs
+       a different parameter for each dispatch in one command buffer. Readback is always asynchronous.</p>
+
+    <h2>One shader language, two targets</h2>
+    <pre><code>GLSL 450 (Vulkan style, #include)
+  └─ glslang ──► SPIR-V ─┬─ SPIRV-Cross ──► GLSL 430      OpenGL, at runtime (hot reload)
+                         └─ Naga ─────────► WGSL          WebGPU, at build time</code></pre>
+    <p>On the desktop, shaders compile when the app starts and again when a file changes. A failed
+       compile logs the error against the right file and keeps the previous pipeline, so a typo never
+       ends the session. The web build ships no compiler at all: each shader is turned into WGSL during
+       the build, together with a JSON description of its uniform blocks.</p>
+    <p>Reflection ties the pieces together. A <code>PropertySystem</code> holds named, typed, bounded
+       parameters, loads them from JSON and writes them into the uniform block at the offsets the shader
+       reports. The same properties build the ImGui panels. A parameter that has no matching shader
+       member, or the wrong size, is reported instead of silently corrupting memory.</p>
+
+    <h2>What WGSL taught me</h2>
+    <ul>
+      <li>Texture sampling with implicit derivatives must be in uniform control flow: use an explicit level of detail inside loops with per-pixel exits.</li>
+      <li>No combined image samplers: textures and samplers are separate bindings.</li>
+      <li>Read-write storage buffers are not allowed in the fragment stage, so the simulation and the renderer use separate bind group layouts over the same buffers.</li>
+      <li>Core WebGPU has no 16-bit single-channel float storage images; 16-bit RGBA is filterable and writable.</li>
+    </ul>
+
+    <h2>Testing</h2>
+    <p>Unit tests cover the shader compiler (includes, file-mapped errors, bindings, reflection), the
+       property system (JSON presets, bounds, uniform block packing), cameras and controls. A set of
+       OpenGL tests renders offscreen and checks pixels, and runs compute passes with per-dispatch
+       dynamic offsets. Comparing both backends against golden images is the next step.</p>
+  </div></div></section>
+</Base>
+
+<style>
+  .lead { font-size: 1.15rem; }
+  .layers { display: grid; gap: 0.5rem; margin: 1.2rem 0; }
+  .layer { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.7rem 1rem; background: var(--surface); }
+  .layer small { display: block; color: var(--muted); }
+  .app { border-style: dashed; }
+  .rhi { border-color: var(--accent); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media (max-width: 30rem) { .split { grid-template-columns: 1fr; } }
+</style>

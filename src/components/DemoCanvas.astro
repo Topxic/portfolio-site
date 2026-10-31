@@ -1,0 +1,87 @@
+---
+// Lazy live demo. Nothing is downloaded until "Launch" is clicked; the demo runs in its own
+// iframe, so removing the iframe destroys the wasm module and frees its GPU memory.
+interface Props { app: string; title: string; poster?: string; repo: string; }
+const { app, title, poster, repo } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<div class="demo" data-src={`${base}/demos/${app}/index.html`} data-title={title}>
+  <div class="stage">
+    {poster && <img class="poster" src={base + poster} alt={`${title}, a still from the live demo`} width="1200" height="675" loading="lazy" decoding="async" />}
+    <div class="overlay">
+      <button class="btn launch" type="button">Launch live demo</button>
+      <p class="note">Runs in your browser on WebGPU. About 1 MB; loads only when you click.</p>
+    </div>
+    <p class="fallback" hidden>
+      <span>
+        Your browser does not provide WebGPU, so the live demo cannot run here. Try a recent Chrome,
+        Edge or Safari, or build the desktop version from <a href={repo}>GitHub</a>.
+      </span>
+    </p>
+  </div>
+  <div class="actions" hidden>
+    <button class="btn secondary stop" type="button">Stop demo</button>
+    <button class="btn secondary full" type="button">Fullscreen</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.demo').forEach((demo) => {
+    const stage = demo.querySelector<HTMLElement>('.stage')!;
+    const overlay = demo.querySelector<HTMLElement>('.overlay')!;
+    const fallback = demo.querySelector<HTMLElement>('.fallback')!;
+    const actions = demo.querySelector<HTMLElement>('.actions')!;
+    const launch = demo.querySelector<HTMLButtonElement>('.launch')!;
+    const poster = demo.querySelector<HTMLElement>('.poster');
+    let frame: HTMLIFrameElement | null = null;
+
+    const stop = () => {
+      frame?.remove(); // drops the wasm module and its GPU resources
+      frame = null;
+      actions.hidden = true;
+      overlay.hidden = false;
+      if (poster) poster.hidden = false;
+    };
+
+    launch.addEventListener('click', async () => {
+      launch.disabled = true;
+      launch.textContent = 'Checking WebGPU…';
+      const gpu = (navigator as any).gpu;
+      const adapter = gpu ? await gpu.requestAdapter().catch(() => null) : null;
+      if (!adapter) {
+        overlay.hidden = true;
+        fallback.hidden = false;
+        return;
+      }
+      frame = document.createElement('iframe');
+      frame.src = demo.dataset.src!;
+      frame.title = `${demo.dataset.title} (interactive demo)`;
+      frame.allow = 'fullscreen';
+      frame.setAttribute('loading', 'eager');
+      stage.append(frame);
+      overlay.hidden = true;
+      if (poster) poster.hidden = true; // the live demo replaces the still
+      actions.hidden = false;
+      launch.disabled = false;
+      launch.textContent = 'Launch live demo';
+    });
+    demo.querySelector('.stop')!.addEventListener('click', stop);
+    demo.querySelector('.full')!.addEventListener('click', () => frame?.requestFullscreen?.());
+  });
+</script>
+
+<style>
+  .demo { margin-block: 1.5rem; }
+  .stage { position: relative; aspect-ratio: 16 / 9; background: #0f0f12; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .poster[hidden] { display: none; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+  .overlay, .fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: 0.6rem; text-align: center; padding: 1rem; }
+  .overlay[hidden], .fallback[hidden] { display: none; }
+  .note { color: #cfd2d8; margin: 0; font-size: 0.9rem; }
+  .fallback { color: #e8e9ec; margin: 0; }
+  .fallback a { color: #9bbcff; }
+  /* The iframe is created from script, so it lacks Astro's scoping attribute: style it globally. */
+  .stage :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0f0f12; }
+  .actions { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+  .actions[hidden] { display: none; }
+</style>

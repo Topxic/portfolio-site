@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+const groups = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+const showcases = new Map((await getCollection('showcases')).map((s) => [s.data.demo, s]));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<div class="grid">
+  {groups.map((g) => (
+    <div class="card">
+      <h3>{g.data.group}</h3>
+      <ul>
+        {g.data.items.map((item) => (
+          <li>
+            {item.name}
+            {item.shows.length > 0 && (
+              <span class="muted"> · seen in {item.shows.map((slug, i) => {
+                const s = showcases.get(slug);
+                return s ? <>{i > 0 && ', '}<a href={`${base}/showcases/${s.id}/`}>{s.data.title.toLowerCase()}</a></> : null;
+              })}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+<style>ul { margin: 0; padding-left: 1.1rem; } li { margin-bottom: 0.35rem; }</style>
