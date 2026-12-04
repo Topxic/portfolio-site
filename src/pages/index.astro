@@ -8,6 +8,7 @@ import { profile } from '../data/profile';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const showcases = (await getCollection('showcases')).sort((a, b) => a.data.order - b.data.order);
+const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
 const hobby = (await getCollection('hobby')).sort((a, b) => a.data.order - b.data.order);
 const { github, email, linkedin } = profile.links;
 ---
@@ -34,6 +35,19 @@ const { github, email, linkedin } = profile.links;
   <section id="experience"><div class="wrap">
     <h2>Experience</h2>
     <Timeline />
+  </div></section>
+
+  <section id="education"><div class="wrap">
+    <h2>Education</h2>
+    <ol class="timeline">
+      {education.map((e) => (
+        <li class="card">
+          <h3>{e.data.degree}</h3>
+          <p class="muted">{e.data.school} · {e.data.period}</p>
+          {e.data.focus.length > 0 && <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>}
+        </li>
+      ))}
+    </ol>
   </div></section>
 
   <section id="skills"><div class="wrap">
@@ -76,6 +90,7 @@ const { github, email, linkedin } = profile.links;
 </Base>
 
 <style>
+  .timeline { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
   .hero { padding-block: clamp(3rem, 9vw, 6rem); border-bottom: 1px solid var(--border); }
   .lead { font-size: clamp(1.1rem, 2.5vw, 1.5rem); margin-bottom: 1rem; }
   .pitch { max-width: 40rem; color: var(--muted); font-size: 1.1rem; }

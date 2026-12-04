@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(process.argv[2] ?? join(root, '..', 'showcases', 'build', 'web-release'));
-const apps = ['smoke3d', 'smoke2d', 'cloud', 'pathtracer'];
+const apps = ['smoke2d', 'cloud', 'pathtracer'];
 
 if (!existsSync(source)) {
   console.error(`No web build at ${source}. Build the showcases first (cmake --preset web-release).`);

@@ -22,9 +22,7 @@ the poster and a short note instead.
 |---|---|
 | `src/data/profile.ts` | name, title, pitch, about text, links. **Fill in the TODOs.** |
 | `src/content/experience/*.md` | timeline entries; `placeholder: true` shows a badge until replaced |
-| `src/content/skills.json` | skill groups; each skill links to the showcases that demonstrate it |
 | `src/content/showcases/*.md` | write-ups and demo metadata |
-| `src/content/hobby/*.md` | smaller projects |
 
 `/cv` is a print-optimised page rendered from the same collections. `npm run cv` turns it into
 `public/cv.pdf` with a headless Chromium (`CHROME_BIN` to choose one). Where the headless CLI is

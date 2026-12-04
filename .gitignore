@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .astro/
+.idea/
 .glsld/
 public/cv.pdf
 # Built demo bundles are produced from ../showcases by `npm run sync-demos`

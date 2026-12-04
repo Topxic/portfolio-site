@@ -10,11 +10,23 @@ const experience = defineCollection({
     role: z.string(),
     company: z.string(),
     period: z.string(),
+    location: z.string().optional(),
     order: z.number(), // lower comes first
     focus: z.array(z.string()),
     tech: z.array(z.string()),
     // Content that still has to be replaced with the real thing (shown with a badge).
     placeholder: z.boolean().default(false),
+  }),
+});
+
+const education = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/education' }),
+  schema: z.object({
+    school: z.string(),
+    degree: z.string(),
+    period: z.string(),
+    order: z.number(),
+    focus: z.array(z.string()).default([]),
   }),
 });
 
@@ -31,25 +43,4 @@ const showcases = defineCollection({
   }),
 });
 
-const hobby = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/hobby' }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    order: z.number(),
-    repo: z.string().url().optional(),
-    tags: z.array(z.string()),
-  }),
-});
-
-// Skills are grouped and each one points at the showcases that demonstrate it.
-const skills = defineCollection({
-  loader: file('./src/content/skills.json'),
-  schema: z.object({
-    group: z.string(),
-    order: z.number(),
-    items: z.array(z.object({ name: z.string(), shows: z.array(z.string()).default([]) })),
-  }),
-});
-
-export const collections = { experience, showcases, hobby, skills };
+export const collections = { experience, education, showcases };

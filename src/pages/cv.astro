@@ -7,6 +7,7 @@ import { profile } from '../data/profile';
 
 const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const skills = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
 const showcases = (await getCollection('showcases')).sort((a, b) => a.data.order - b.data.order);
 const { github, email, linkedin } = profile.links;
 ---
@@ -24,7 +25,7 @@ const { github, email, linkedin } = profile.links;
         <h1>{profile.name}</h1>
         <p class="title">{profile.title}</p>
         <p class="contact">
-          {[email, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && ' · '}{l!.replace('mailto:', '').replace('https://', '')}</>)}
+          {[profile.location, email, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && ' · '}{l!.replace('mailto:', '').replace('https://', '')}</>)}
         </p>
       </header>
       <section><h2>Profile</h2>{profile.about.map((p) => <p>{p}</p>)}</section>
@@ -33,8 +34,18 @@ const { github, email, linkedin } = profile.links;
         {experience.map((e) => (
           <div class="job">
             <h3>{e.data.role}</h3>
-            <p class="meta">{e.data.company} · {e.data.period}</p>
+            <p class="meta">{[e.data.company, e.data.location, e.data.period].filter(Boolean).join(' · ')}</p>
             <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+      <section>
+        <h2>Education</h2>
+        {education.map((e) => (
+          <div class="job">
+            <h3>{e.data.degree}</h3>
+            <p class="meta">{e.data.school} · {e.data.period}</p>
+            {e.data.focus.length > 0 && <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>}
           </div>
         ))}
       </section>

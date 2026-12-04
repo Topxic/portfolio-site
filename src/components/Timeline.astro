@@ -10,7 +10,7 @@ const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (awai
         {e.data.role}
         {e.data.placeholder && <span class="badge" title="Replace this entry with your real details">placeholder</span>}
       </h3>
-      <p class="muted meta">{e.data.company} · {e.data.period}</p>
+      <p class="muted meta">{[e.data.company, e.data.location, e.data.period].filter(Boolean).join(' · ')}</p>
       <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>
       <div class="body"><Content /></div>
       <ul class="tags" aria-label="Technologies">{e.data.tech.map((t) => <li>{t}</li>)}</ul>
