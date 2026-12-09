@@ -1,32 +1,49 @@
-# Builds the site and deploys it to Cloudflare Pages. NOT YET RUN: needs the repository secrets
-# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, a Pages project named `portfolio-site`, and a
-# way to get the demo bundles (see the "Fetch demos" step).
+# Builds the site and deploys it to Cloudflare Pages on every push to main.
+# Requires the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and a Pages
+# project named `portfolio-site` (created once with `wrangler pages project create`).
 name: deploy
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# Never let two deploys race; the newest push wins.
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: true
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     env:
-      SITE_URL: https://example.com # TODO: your domain
+      SITE_URL: https://portfolio-site.pages.dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with:
+          node-version: 22
+          cache: npm
+
       - run: npm ci
-
-      # The demo bundles are built by the showcases repo (web-release) and are not committed here.
-      # TODO: publish them as a release asset or workflow artifact there, then download and unpack
-      # into public/demos/<app>/ (the layout `npm run sync-demos` produces).
-      - name: Fetch demos
-        run: echo "TODO: download the showcases web build into public/demos"
-
       - run: npm run build
+
+      # The demo bundles and the printed CV are committed build outputs, so a missing one means a
+      # bad commit rather than a bad build. Fail here instead of shipping dead buttons.
+      - name: Check the committed assets reached dist
+        run: |
+          for app in smoke2d cloud pathtracer; do
+            test -s "dist/demos/$app/index.html" || { echo "missing dist/demos/$app/index.html"; exit 1; }
+            test -s "dist/demos/$app/$app.wasm" || { echo "missing dist/demos/$app/$app.wasm"; exit 1; }
+          done
+          test -s dist/cv.pdf || { echo "missing dist/cv.pdf"; exit 1; }
+          test -s dist/_headers || { echo "missing dist/_headers"; exit 1; }
+
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=portfolio-site
+          command: pages deploy dist --project-name=portfolio-site --branch=main

@@ -1,0 +1,23 @@
+# Cloudflare Pages reads this file from the deploy root. Cache-Control is set per path group only,
+# and the security headers only under /*, so no rule overrides another.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  # The showcase demos run in a same-origin iframe, so SAMEORIGIN is all they need.
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+
+# Astro fingerprints these filenames, so they can never go stale.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The wasm/data bundles keep stable names across rebuilds, so they need revalidation, not immutable.
+/demos/*
+  Cache-Control: public, max-age=3600
+
+/posters/*
+  Cache-Control: public, max-age=86400
+
+/cv.pdf
+  Cache-Control: public, max-age=3600

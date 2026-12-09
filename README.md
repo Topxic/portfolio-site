@@ -39,9 +39,29 @@ There is no npm script for this because it needs a WebGPU browser: start Chrome 
 showcases' `build/web-release`, and run `node scripts/capture-posters.mjs http://localhost:8000 9222`.
 It writes `public/posters/*.webp` (also the no-WebGPU fallback).
 
-## Before publishing
+## Hosting
 
-- Replace the placeholder experience entry and add an email (and LinkedIn) in `src/data/profile.ts`.
-- Set `SITE_URL` (absolute Open Graph URLs) and review `.github/workflows/deploy.yml`.
-- Hosting: Cloudflare Pages is recommended; no special headers are needed because the demos use no
-  threads.
+Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the site and uploads
+`dist/` to the Cloudflare Pages project `portfolio-site` (live at
+<https://portfolio-site.pages.dev>). It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (a
+token with the *Cloudflare Pages: Edit* permission) and `CLOUDFLARE_ACCOUNT_ID`.
+
+The deployed origin is set in two places and they must agree: `SITE_URL` in the workflow, and the
+fallback `site` in `astro.config.mjs` (used by local builds). Change both when you attach a custom
+domain.
+
+`public/_headers` sets caching and security headers; Cloudflare Pages reads it from the deploy root.
+
+### Committed build outputs
+
+The demo bundles in `public/demos/` and `public/cv.pdf` are generated, but they are committed,
+because CI builds neither the showcases' wasm nor a headless-Chromium PDF. So after changing CV
+content or rebuilding the showcases, regenerate and commit them:
+
+```
+npm run sync-demos   # after rebuilding ../showcases
+./build-cv.sh        # after changing anything the CV renders from
+```
+
+The workflow fails the deploy if any of them is missing from `dist/`, rather than publishing a page
+with a dead "Download CV" button.
