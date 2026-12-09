@@ -10,7 +10,8 @@ import photo from '../content/profile.png';
 
 const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
-const { github, email, linkedin } = profile.links;
+const { github, email, linkedin, phone } = profile.links;
+const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -27,7 +28,7 @@ const { github, email, linkedin } = profile.links;
           <h1>{profile.name}</h1>
           <p class="title">{profile.title}</p>
           <p class="contact">
-            {[profile.location, email, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && <br />}{l!.replace('mailto:', '').replace('https://', '')}</>)}
+            {[email, phone, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && <br />}{clean(l!)}</>)}
           </p>
         </div>
         <Image class="photo" src={photo} alt={`Portrait of ${profile.name}`} width={360} loading="eager" />
@@ -36,8 +37,11 @@ const { github, email, linkedin } = profile.links;
         <h2>Experience</h2>
         {experience.map((e) => (
           <div class="job">
-            <h3>{e.data.role}</h3>
-            <p class="meta">{[e.data.company, e.data.location, e.data.period].filter(Boolean).join(' · ')}</p>
+            <h3>
+              <span class="role">{e.data.role}</span>
+              <span class="where"> - {[e.data.company, e.data.location].filter(Boolean).join(', ')}</span>
+            </h3>
+            <p class="period">{e.data.period}</p>
             <ul>{e.data.focus.map((f) => <li set:html={inlineMd(f)} />)}</ul>
           </div>
         ))}
@@ -46,15 +50,18 @@ const { github, email, linkedin } = profile.links;
         <h2>Education</h2>
         {education.map((e) => (
           <div class="job">
-            <h3>{e.data.degree}</h3>
-            <p class="meta">{e.data.school} · {e.data.period}</p>
+            <h3>
+              <span class="role">{e.data.degree}</span>
+              <span class="where"> - {e.data.school}</span>
+            </h3>
+            <p class="period">{e.data.period}</p>
             {e.data.focus.length > 0 && <ul>{e.data.focus.map((f) => <li set:html={inlineMd(f)} />)}</ul>}
           </div>
         ))}
       </section>
       <section>
         <h2>Languages</h2>
-        <p>{profile.languages.map((l, i) => <>{i > 0 && ' · '}<strong>{l.name}:</strong> {l.level}</>)}</p>
+        <ul class="langs">{profile.languages.map((l) => <li>{l.name} ({l.level.toLowerCase()})</li>)}</ul>
       </section>
     </main>
   </body>
@@ -63,17 +70,23 @@ const { github, email, linkedin } = profile.links;
 <style is:global>
   body { background: #fff; color: #111; }
   .cv section { padding-block: 0; }
-  .cv { max-width: 46rem; margin: 0 auto; padding: 2rem 1.5rem; font-size: 0.95rem; line-height: 1.5; }
-  .cv header { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; }
+  .cv { max-width: 46rem; margin: 0 auto; padding: 2rem 1.5rem; font-size: 0.95rem; line-height: 1.6; }
+  .cv header { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 0.5rem; }
   .cv .photo { width: 7.5rem; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
   .cv a { color: inherit; }
   .cv h1 { font-size: 2rem; margin: 0; }
-  .cv .title { font-size: 1.1rem; margin: 0.2rem 0; }
-  .cv .contact, .cv .meta { color: #555; margin: 0 0 0.4rem; }
-  .cv h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #bbb; padding-bottom: 0.2rem; margin-top: 1.4rem; }
-  .cv h3 { font-size: 1rem; margin: 0.8rem 0 0; }
-  .cv ul { margin: 0.3rem 0; }
+  .cv .title { font-size: 1.1rem; margin: 0.3rem 0 0.7rem; }
+  .cv .contact { color: #555; margin: 0; line-height: 1.45; }
+  .cv h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #bbb; padding-bottom: 0.3rem; margin: 2.5rem 0 1.15rem; }
+  .cv h3 { font-size: 1rem; font-weight: 400; margin: 0; line-height: 1.4; }
+  .cv .role { font-weight: 700; }
+  .cv .where { color: #333; }
+  .cv .period { color: #666; font-size: 0.85rem; margin: 0.15rem 0 0; }
+  .cv ul { margin: 0.55rem 0 0; padding-left: 1.15rem; }
+  .cv li { margin-bottom: 0.3rem; }
   .cv .job { break-inside: avoid; }
+  .cv .job + .job { margin-top: 1.8rem; }
+  .cv .langs { margin: 0; padding-left: 1.15rem; }
   @page { size: A4; margin: 14mm; }
   @media print { .cv { padding: 0; max-width: none; } }
 </style>

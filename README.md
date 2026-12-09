@@ -1,8 +1,7 @@
 # portfolio-site
 
-Static portfolio built with [Astro](https://astro.build): profile, experience, education, three live
-WebGPU showcases (from [showcases](../showcases)) and a page about the
-[darling-engine](../darling-engine). English only; no tracking, no cookies.
+Static portfolio built with [Astro](https://astro.build): profile, experience, education and three
+live WebGPU showcases (from [showcases](../showcases)). English only; no tracking, no cookies.
 
 ## Develop
 
