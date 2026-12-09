@@ -20,7 +20,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      SITE_URL: https://portfolio-site.pages.dev
+      SITE_URL: https://portfolio-site-d19.pages.dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

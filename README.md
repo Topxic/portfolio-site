@@ -43,7 +43,7 @@ It writes `public/posters/*.webp` (also the no-WebGPU fallback).
 
 Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the site and uploads
 `dist/` to the Cloudflare Pages project `portfolio-site` (live at
-<https://portfolio-site.pages.dev>). It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (a
+<https://portfolio-site-d19.pages.dev>). It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (a
 token with the *Cloudflare Pages: Edit* permission) and `CLOUDFLARE_ACCOUNT_ID`.
 
 The deployed origin is set in two places and they must agree: `SITE_URL` in the workflow, and the
