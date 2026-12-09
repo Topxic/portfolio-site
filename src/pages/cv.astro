@@ -10,7 +10,11 @@ import photo from '../content/profile.png';
 
 const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
-const { github, email, linkedin, phone } = profile.links;
+const { github, email, linkedin } = profile.links;
+// The phone number belongs in the PDF CV a reader asked for, not in HTML a scraper can crawl.
+// build-cv.sh sets CV_PDF=1 for the build it prints from; the deployed build never does, so
+// /cv/ ships without it.
+const phone = process.env.CV_PDF ? profile.links.phone : undefined;
 const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').replace(/\/$/, '');
 ---
 <!doctype html>

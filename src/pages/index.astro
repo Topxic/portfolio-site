@@ -11,7 +11,7 @@ import photo from '../content/profile.png';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const showcases = (await getCollection('showcases')).sort((a, b) => a.data.order - b.data.order);
 const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
-const { github, email, linkedin, phone } = profile.links;
+const { github, email, linkedin } = profile.links;
 ---
 <Base>
   <section class="hero">
@@ -68,7 +68,6 @@ const { github, email, linkedin, phone } = profile.links;
     <h2>Contact</h2>
     <ul class="contact">
       {email && <li>Email: <a href={`mailto:${email}`}>{email}</a></li>}
-      {phone && <li>Phone: <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></li>}
       {linkedin && <li>LinkedIn: <a href={linkedin}>{linkedin.replace('https://', '')}</a></li>}
       <li>GitHub: <a href={github}>{github.replace('https://', '')}</a></li>
     </ul>

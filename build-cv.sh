@@ -17,7 +17,7 @@ if [ -z "$BROWSER" ]; then
 fi
 [ -n "$BROWSER" ] || { echo "No Chromium-based browser found; set CHROME_BIN." >&2; exit 1; }
 
-npm run build
+CV_PDF=1 npm run build
 
 PROFILE_DIR="$(mktemp -d)"
 setsid python3 -m http.server "$SITE_PORT" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
