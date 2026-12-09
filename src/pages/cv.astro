@@ -15,6 +15,9 @@ const { github, email, linkedin } = profile.links;
 // build-cv.sh sets CV_PDF=1 for the build it prints from; the deployed build never does, so
 // /cv/ ships without it.
 const phone = process.env.CV_PDF ? profile.links.phone : undefined;
+// Taken from the configured site rather than hardcoded, so it tracks SITE_URL and cannot drift
+// from where the CV is actually published.
+const website = Astro.site?.href;
 const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').replace(/\/$/, '');
 ---
 <!doctype html>
@@ -32,7 +35,7 @@ const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').re
           <h1>{profile.name}</h1>
           <p class="title">{profile.title}</p>
           <p class="contact">
-            {[email, phone, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && <br />}{clean(l!)}</>)}
+            {[email, phone, website, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && <br />}{clean(l!)}</>)}
           </p>
         </div>
         <Image class="photo" src={photo} alt={`Portrait of ${profile.name}`} width={360} loading="eager" />
