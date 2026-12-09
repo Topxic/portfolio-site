@@ -37,7 +37,13 @@ unusable, print through an already running browser instead:
 There is no npm script for this because it needs a WebGPU browser: start Chrome or Brave with
 `--remote-debugging-port=9222` (Linux: `--enable-unsafe-webgpu --enable-features=Vulkan`), serve the
 showcases' `build/web-release`, and run `node scripts/capture-posters.mjs http://localhost:8000 9222`.
-It writes `public/posters/*.webp` (also the no-WebGPU fallback).
+It writes `public/posters/*.png` (also the no-WebGPU fallback).
+
+The browser must run on a display: in `--headless` both the Vulkan and the SwiftShader backends
+report `navigator.gpu` but return a null adapter, so the demos render blank white.
+
+PNG, not WebP: the renders are mostly smooth near-black gradients, which lossy WebP turns into
+visible flat blocks even at quality 95.
 
 ## Hosting
 

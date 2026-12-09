@@ -50,8 +50,10 @@ async function capture(app) {
   // The scene window starts at x=330 and fills the rest; crop a 16:9 area from it.
   const x = 332, y = 32, w = WIDTH - x - 12;
   const h = Math.round((w * 9) / 16);
-  const shot = await call('Page.captureScreenshot', { format: 'webp', quality: 82, clip: { x, y, width: w, height: Math.min(h, HEIGHT - y - 12), scale: 1200 / w } });
-  writeFileSync(join(out, `${app}.webp`), Buffer.from(shot.result.data, 'base64'));
+  // PNG, not WebP: these renders are mostly smooth near-black gradients, and lossy WebP
+  // quantises those into visible flat blocks.
+  const shot = await call('Page.captureScreenshot', { format: 'png', clip: { x, y, width: w, height: Math.min(h, HEIGHT - y - 12), scale: 1200 / w } });
+  writeFileSync(join(out, `${app}.png`), Buffer.from(shot.result.data, 'base64'));
   if (app === 'pathtracer') {
     // Open Graph preview (LinkedIn and others want PNG/JPG at 1200x630).
     const oh = Math.round((w * 630) / 1200);

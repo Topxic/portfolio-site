@@ -5,5 +5,5 @@ order: 3
 demo: cloud
 repo: https://github.com/Topxic/showcases
 tags: [WebGPU, volume-rendering, procedural-noise]
-poster: /posters/cloud.webp
+poster: /posters/cloud.png
 ---

@@ -39,7 +39,7 @@ const showcases = defineCollection({
     demo: z.string(), // folder under /demos/
     repo: z.string().url(),
     tags: z.array(z.string()),
-    poster: z.string().optional(), // /posters/<name>.webp, also the no-WebGPU fallback
+    poster: z.string().optional(), // /posters/<name>.png, also the no-WebGPU fallback
   }),
 });
 
