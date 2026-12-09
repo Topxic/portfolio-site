@@ -13,7 +13,7 @@ const experience = defineCollection({
     location: z.string().optional(),
     order: z.number(), // lower comes first
     focus: z.array(z.string()),
-    tech: z.array(z.string()),
+    tech: z.array(z.string()).default([]),
     // Content that still has to be replaced with the real thing (shown with a badge).
     placeholder: z.boolean().default(false),
   }),

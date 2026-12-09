@@ -1,36 +1,35 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Timeline from '../components/Timeline.astro';
-import Skills from '../components/Skills.astro';
 import ShowcaseCard from '../components/ShowcaseCard.astro';
 import { profile } from '../data/profile';
+import { inlineMd } from '../lib/inline-md';
+import photo from '../content/profile.png';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const showcases = (await getCollection('showcases')).sort((a, b) => a.data.order - b.data.order);
 const education = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
-const hobby = (await getCollection('hobby')).sort((a, b) => a.data.order - b.data.order);
 const { github, email, linkedin } = profile.links;
 ---
 <Base>
   <section class="hero">
-    <div class="wrap">
-      <p class="muted">Hello, I am</p>
-      <h1>{profile.name}</h1>
-      <p class="lead">{profile.title}</p>
-      <p class="pitch">{profile.pitch}</p>
-      <p class="cta">
-        <a class="btn" href={`${base}/#showcases`}>See live demos</a>
-        <a class="btn secondary" href={`${base}/cv.pdf`}>Download CV (PDF)</a>
-        <a class="btn secondary" href="#contact">Contact</a>
-      </p>
+    <div class="wrap hero-grid">
+      <Image class="photo" src={photo} alt={`Portrait of ${profile.name}`} widths={[240, 480]} sizes="(max-width: 40rem) 10rem, 15rem" loading="eager" />
+      <div>
+        <p class="muted">Hello, I am</p>
+        <h1>{profile.name}</h1>
+        <p class="lead">{profile.title}</p>
+        <p class="muted">{profile.location}</p>
+        <p class="cta">
+          <a class="btn" href={`${base}/#showcases`}>See live demos</a>
+          <a class="btn secondary" href={`${base}/cv.pdf`}>Download CV (PDF)</a>
+          <a class="btn secondary" href="#contact">Contact</a>
+        </p>
+      </div>
     </div>
   </section>
-
-  <section id="about"><div class="wrap"><div class="prose">
-    <h2>About</h2>
-    {profile.about.map((p) => <p>{p}</p>)}
-  </div></div></section>
 
   <section id="experience"><div class="wrap">
     <h2>Experience</h2>
@@ -44,38 +43,26 @@ const { github, email, linkedin } = profile.links;
         <li class="card">
           <h3>{e.data.degree}</h3>
           <p class="muted">{e.data.school} · {e.data.period}</p>
-          {e.data.focus.length > 0 && <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>}
+          {e.data.focus.length > 0 && <ul>{e.data.focus.map((f) => <li set:html={inlineMd(f)} />)}</ul>}
         </li>
       ))}
     </ol>
   </div></section>
 
-  <section id="skills"><div class="wrap">
-    <h2>Skills</h2>
-    <p class="muted">Each skill links to the project that shows it.</p>
-    <Skills />
+  <section id="languages"><div class="wrap">
+    <h2>Languages</h2>
+    <ul class="langs">
+      {profile.languages.map((l) => <li class="card"><strong>{l.name}</strong><span class="muted">{l.level}</span></li>)}
+    </ul>
   </div></section>
 
   <section id="showcases"><div class="wrap">
     <h2>Showcases</h2>
-    <p class="muted">All four run live in your browser (WebGPU) and natively on the desktop.</p>
+    <p class="muted">All of them run live in your browser (WebGPU) and natively on the desktop.</p>
     <div class="grid wide">
       {showcases.map((s) => <ShowcaseCard id={s.id} title={s.data.title} summary={s.data.summary} tags={s.data.tags} poster={s.data.poster} />)}
     </div>
     <p><a href={`${base}/engine/`}>How the engine behind them works →</a></p>
-  </div></section>
-
-  <section id="hobby"><div class="wrap">
-    <h2>Hobby projects</h2>
-    <div class="grid">
-      {hobby.map((h) => (
-        <article class="card">
-          <h3>{h.data.repo ? <a href={h.data.repo}>{h.data.title}</a> : h.data.title}</h3>
-          <p class="muted">{h.data.summary}</p>
-          <ul class="tags">{h.data.tags.map((t) => <li>{t}</li>)}</ul>
-        </article>
-      ))}
-    </div>
   </div></section>
 
   <section id="contact"><div class="wrap"><div class="prose">
@@ -85,15 +72,21 @@ const { github, email, linkedin } = profile.links;
       {linkedin && <li>LinkedIn: <a href={linkedin}>{linkedin.replace('https://', '')}</a></li>}
       <li>GitHub: <a href={github}>{github.replace('https://', '')}</a></li>
     </ul>
-    {!email && <p class="muted">Add an email address in <code>src/data/profile.ts</code> to show it here.</p>}
   </div></div></section>
 </Base>
 
 <style>
   .timeline { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
   .hero { padding-block: clamp(3rem, 9vw, 6rem); border-bottom: 1px solid var(--border); }
-  .lead { font-size: clamp(1.1rem, 2.5vw, 1.5rem); margin-bottom: 1rem; }
-  .pitch { max-width: 40rem; color: var(--muted); font-size: 1.1rem; }
+  .hero-grid { display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 5vw, 3rem); align-items: center; }
+  .photo { width: 15rem; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); }
+  @media (max-width: 40rem) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .photo { width: 10rem; }
+  }
+  .lead { font-size: clamp(1.1rem, 2.5vw, 1.5rem); margin-bottom: 0.4rem; }
   .cta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; }
   .contact { list-style: none; padding: 0; }
+  .langs { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .langs li { display: flex; flex-direction: column; padding: 0.9rem 1.1rem; }
 </style>

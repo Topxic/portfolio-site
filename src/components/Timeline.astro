@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { inlineMd } from '../lib/inline-md';
 const entries = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
 ---
@@ -11,9 +12,9 @@ const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (awai
         {e.data.placeholder && <span class="badge" title="Replace this entry with your real details">placeholder</span>}
       </h3>
       <p class="muted meta">{[e.data.company, e.data.location, e.data.period].filter(Boolean).join(' · ')}</p>
-      <ul>{e.data.focus.map((f) => <li>{f}</li>)}</ul>
+      <ul>{e.data.focus.map((f) => <li set:html={inlineMd(f)} />)}</ul>
       <div class="body"><Content /></div>
-      <ul class="tags" aria-label="Technologies">{e.data.tech.map((t) => <li>{t}</li>)}</ul>
+      {e.data.tech.length > 0 && <ul class="tags" aria-label="Technologies">{e.data.tech.map((t) => <li>{t}</li>)}</ul>}
     </li>
   ))}
 </ol>

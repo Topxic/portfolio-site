@@ -39,8 +39,10 @@ if (process.env.CDP_PORT) {
   process.exit(0);
 }
 
+// CV_URL prints a served page (needed for images, whose /_astro/ paths do not resolve over file://).
 const page = join(root, 'dist', 'cv', 'index.html');
-if (!existsSync(page)) {
+const target = process.env.CV_URL ?? pathToFileURL(page).href;
+if (!process.env.CV_URL && !existsSync(page)) {
   console.error('dist/cv/index.html not found. Run `npm run build` first.');
   process.exit(1);
 }
@@ -48,7 +50,7 @@ const candidates = [process.env.CHROME_BIN, 'chromium', 'chromium-browser', 'goo
 // A throwaway profile keeps this run isolated from any browser that is already open.
 const profile = mkdtempSync(join(tmpdir(), 'cv-pdf-'));
 for (const bin of candidates) {
-  const r = spawnSync(bin, [`--user-data-dir=${profile}`, '--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${out}`, pathToFileURL(page).href], { stdio: 'inherit', timeout: 60000 });
+  const r = spawnSync(bin, [`--user-data-dir=${profile}`, '--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${out}`, target], { stdio: 'inherit', timeout: 60000 });
   if (r.status === 0 && existsSync(out)) {
     console.log(`Wrote ${out} using ${bin}`);
     process.exit(0);

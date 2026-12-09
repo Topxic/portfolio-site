@@ -12,7 +12,7 @@ const { Content } = await render(entry);
 const d = entry.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Base title={d.title} description={d.summary} image={d.poster ?? '/og.png'}>
+<Base title={d.title} description={d.summary} image={d.poster}>
   <section><div class="wrap">
     <p class="muted"><a href={`${base}/#showcases`}>← All showcases</a></p>
     <h1>{d.title}</h1>
