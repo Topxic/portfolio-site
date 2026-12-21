@@ -1,0 +1,9 @@
+{
+  "app": "smoke2d",
+  "showcasesCommit": "df61b5c745b2eb112070f94ee9b70137c2b67f7e",
+  "showcasesDirty": false,
+  "engineCommit": "cfedbd96010a8471e37bd9a3ba28ca41a89d40c8",
+  "engineDirty": false,
+  "emscripten": "6.0.13",
+  "builtAt": "2026-12-21T22:04:03Z"
+}
