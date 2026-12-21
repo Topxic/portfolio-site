@@ -29,7 +29,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run check
       - run: npm run build
+      - run: npm run check-links
 
       # The demo bundles and the printed CV are committed build outputs, so a missing one means a
       # bad commit rather than a bad build. Fail here instead of shipping dead buttons.
