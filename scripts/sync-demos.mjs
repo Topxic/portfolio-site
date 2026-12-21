@@ -1,12 +1,11 @@
 // Copies the web builds of the showcases into public/demos/<app>/ (index.html + js/wasm/data).
 // Usage: npm run sync-demos [-- /path/to/showcases/build/web-release]
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
+import { listDemos, root } from './demos.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(process.argv[2] ?? join(root, '..', 'showcases', 'build', 'web-release'));
-const apps = ['smoke2d', 'cloud', 'pathtracer'];
+const apps = listDemos();
 
 if (!existsSync(source)) {
   console.error(`No web build at ${source}. Build the showcases first (cmake --preset web-release).`);
