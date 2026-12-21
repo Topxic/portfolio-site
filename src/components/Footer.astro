@@ -1,12 +1,14 @@
 ---
 import { profile } from '../data/profile';
+import pkg from '../../package.json';
 ---
 <footer>
   <div class="wrap">
-    <p class="muted">© {new Date().getFullYear()} {profile.name}. Source on <a href={profile.links.github}>GitHub</a>.</p>
+    <p class="muted">© {new Date().getFullYear()} {profile.name}. Source on <a href={profile.links.github}>GitHub</a>. <span class="version">v{pkg.version}</span></p>
   </div>
 </footer>
 <style>
   footer { border-top: 1px solid var(--border); padding-block: 1.5rem; }
   p { margin: 0; font-size: 0.9rem; }
+  .version { font-variant-numeric: tabular-nums; }
 </style>

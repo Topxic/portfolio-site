@@ -59,6 +59,17 @@ domain.
 
 `public/_headers` sets caching and security headers; Cloudflare Pages reads it from the deploy root.
 
+## Version
+
+The footer shows the version from `package.json` (`v1.0.1`). Every pull request must raise it, or
+`check-version` fails CI:
+
+- `npm version patch --no-git-tag-version` for fixes, content edits and demo updates
+- `npm version minor --no-git-tag-version` for new features or pages
+- `npm version major --no-git-tag-version` for a redesign or a breaking change
+
+The demo pull requests that showcases opens bump the patch version themselves.
+
 ## Checks
 
 | Command | What it checks |
@@ -66,8 +77,9 @@ domain.
 | `npm run check` | `astro check`: types and Astro diagnostics |
 | `npm run check-demos [-- dir]` | Every demo listed by the showcase pages has its `index.html`, `.js` and `.wasm` in `public/demos` (or `dir`), the page has the `#canvas` and `#status` elements `DemoCanvas` needs, the engine's page-shell version is supported, and `build-info.json` parses |
 | `npm run check-links` | After `npm run build`: every internal link and asset in `dist/` exists |
+| `npm run check-version [-- base]` | `package.json`'s version is `major.minor.patch`, higher than on `base` (default `origin/main`), and matches `package-lock.json` |
 
-`.github/workflows/ci.yml` runs all three (and the build) on pull requests; `deploy.yml` runs them
+`.github/workflows/ci.yml` runs all of them (and the build) on pull requests; `deploy.yml` runs them
 before publishing.
 
 `check-demos` accepts the page-shell versions in `SUPPORTED_SHELL`. When plr-engine changes the

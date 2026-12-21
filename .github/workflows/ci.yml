@@ -1,4 +1,4 @@
-# Checks every pull request: types, build, demo bundles and internal links.
+# Checks every pull request: version bump, types, build, demo bundles and internal links.
 # deploy.yml runs the same checks on main before it publishes.
 name: ci
 
@@ -14,12 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # check-version compares package.json with the base branch.
+      - if: github.event_name == 'pull_request'
+        run: git fetch --depth=1 origin "$GITHUB_BASE_REF"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
+      - if: github.event_name == 'pull_request'
+        run: npm run check-version -- "origin/$GITHUB_BASE_REF"
       - run: npm run check
       - run: npm run build
       - run: npm run check-demos -- dist/demos

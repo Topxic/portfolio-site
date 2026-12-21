@@ -2,7 +2,7 @@
   "name": "portfolio-site",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "engines": {
     "node": ">=22"
   },
@@ -14,6 +14,7 @@
     "cv": "node scripts/make-cv-pdf.mjs",
     "check-demos": "node scripts/check-demos.mjs",
     "check": "astro check",
+    "check-version": "node scripts/check-version.mjs",
     "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
