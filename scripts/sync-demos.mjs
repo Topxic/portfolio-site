@@ -21,8 +21,11 @@ for (const app of apps) {
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
   for (const f of files) {
-    // The page keeps its generated script/wasm/data names; only the entry point is renamed.
-    cpSync(join(source, f), join(target, f === `${app}.html` ? 'index.html' : f));
+    // The page keeps its generated script/wasm/data names; only the entry point and build info
+    // are renamed.
+    // <app>.build-info.json (written by the showcases build) records which commits it came from.
+    const name = f === `${app}.html` ? 'index.html' : f === `${app}.build-info.json` ? 'build-info.json' : f;
+    cpSync(join(source, f), join(target, name));
   }
   console.log(`${app}: ${files.length} files`);
 }
