@@ -35,10 +35,7 @@ jobs:
       # bad commit rather than a bad build. Fail here instead of shipping dead buttons.
       - name: Check the committed assets reached dist
         run: |
-          for app in smoke2d cloud pathtracer; do
-            test -s "dist/demos/$app/index.html" || { echo "missing dist/demos/$app/index.html"; exit 1; }
-            test -s "dist/demos/$app/$app.wasm" || { echo "missing dist/demos/$app/$app.wasm"; exit 1; }
-          done
+          npm run check-demos -- dist/demos
           test -s dist/cv.pdf || { echo "missing dist/cv.pdf"; exit 1; }
           test -s dist/_headers || { echo "missing dist/_headers"; exit 1; }
 
