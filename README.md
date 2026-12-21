@@ -86,6 +86,14 @@ before publishing.
 contract in its `web/README.md`, it bumps the version, and this list must be updated with the
 rebuilt demos. Bundles synced before the contract existed have no version and pass with a note.
 
+### UX testing
+
+The `qa-tester` agent ([.claude/agents/qa-tester.md](.claude/agents/qa-tester.md)) uses the built site
+like a visitor, on phone and desktop sizes, and reports what gets in the way. It changes nothing.
+Start it from Claude Code in this repository, for example with "Use the qa-tester agent on the smoke
+demo". Its browser helpers are in `scripts/qa/browser.mjs`; they need a Playwright browser once
+(`npx playwright install chromium`).
+
 ### Committed build outputs
 
 The demo bundles in `public/demos/` and `public/cv.pdf` are generated, but they are committed,
