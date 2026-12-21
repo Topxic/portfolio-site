@@ -12,9 +12,15 @@
     "preview": "astro preview",
     "sync-demos": "node scripts/sync-demos.mjs",
     "cv": "node scripts/make-cv-pdf.mjs",
-    "check-demos": "node scripts/check-demos.mjs"
+    "check-demos": "node scripts/check-demos.mjs",
+    "check": "astro check"
   },
   "dependencies": {
     "astro": "7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
   }
 }
