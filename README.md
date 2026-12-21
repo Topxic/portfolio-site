@@ -1,7 +1,8 @@
 # portfolio-site
 
 Static portfolio built with [Astro](https://astro.build): profile, experience, education and three
-live WebGPU showcases (from [showcases](../showcases)). English only; no tracking, no cookies.
+live WebGPU showcases (from [showcases](https://github.com/Topxic/showcases)). English only; no tracking, no cookies.
+How the site, the showcases and the engine fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Develop
 
@@ -25,7 +26,7 @@ the poster and a short note instead.
 | `src/content/profile.png` | portrait, shown on the home page and the CV (resized to WebP at build time) |
 | `src/content/education/*.md` | education entries |
 | `src/content/experience/*.md` | timeline entries; `[text](url)` links in `focus` items are rendered |
-| `src/content/showcases/*.md` | write-ups and demo metadata |
+| `src/content/showcases/*.md` | write-ups and demo metadata; `demo:` is the only list of demos (sync and checks read it) |
 
 `/cv` is a print-optimised page rendered from the same collections. `npm run cv` turns it into
 `public/cv.pdf` with a headless Chromium (`CHROME_BIN` to choose one). Where the headless CLI is
@@ -58,6 +59,21 @@ domain.
 
 `public/_headers` sets caching and security headers; Cloudflare Pages reads it from the deploy root.
 
+## Checks
+
+| Command | What it checks |
+| --- | --- |
+| `npm run check` | `astro check`: types and Astro diagnostics |
+| `npm run check-demos [-- dir]` | Every demo listed by the showcase pages has its `index.html`, `.js` and `.wasm` in `public/demos` (or `dir`), the page has the `#canvas` and `#status` elements `DemoCanvas` needs, the engine's page-shell version is supported, and `build-info.json` parses |
+| `npm run check-links` | After `npm run build`: every internal link and asset in `dist/` exists |
+
+`.github/workflows/ci.yml` runs all three (and the build) on pull requests; `deploy.yml` runs them
+before publishing.
+
+`check-demos` accepts the page-shell versions in `SUPPORTED_SHELL`. When plr-engine changes the
+contract in its `web/README.md`, it bumps the version, and this list must be updated with the
+rebuilt demos. Bundles synced before the contract existed have no version and pass with a note.
+
 ### Committed build outputs
 
 The demo bundles in `public/demos/` and `public/cv.pdf` are generated, but they are committed,
@@ -65,9 +81,14 @@ because CI builds neither the showcases' wasm nor a headless-Chromium PDF. So af
 content or rebuilding the showcases, regenerate and commit them:
 
 ```
-npm run sync-demos   # after rebuilding ../showcases
+npm run sync-demos   # after rebuilding ../showcases (or: npm run sync-demos -- <folder>)
 ./build-cv.sh        # after changing anything the CV renders from
 ```
+
+Normally the demos arrive as a pull request: showcases CI opens one (branch
+`demos/showcases-main`) whenever its `main` changes, with the bundles and their
+`build-info.json`. Each showcase page then shows which showcases and engine commits its demo was
+built from.
 
 The workflow fails the deploy if any of them is missing from `dist/`, rather than publishing a page
 with a dead "Download CV" button.

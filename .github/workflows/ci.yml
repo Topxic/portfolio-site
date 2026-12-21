@@ -1,0 +1,26 @@
+# Checks every pull request: types, build, demo bundles and internal links.
+# deploy.yml runs the same checks on main before it publishes.
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run check-demos -- dist/demos
+      - run: npm run check-links
