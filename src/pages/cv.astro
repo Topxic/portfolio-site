@@ -18,6 +18,7 @@ const phone = process.env.CV_PDF ? profile.links.phone : undefined;
 // Taken from the configured site rather than hardcoded, so it tracks SITE_URL and cannot drift
 // from where the CV is actually published.
 const website = Astro.site?.href;
+const contact = [email && `mailto:${email.replace('mailto:', '')}`, phone && `tel:${phone.replace(/[^+\d]/g, '')}`, website, linkedin, github].filter(Boolean) as string[];
 const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').replace(/\/$/, '');
 ---
 <!doctype html>
@@ -30,12 +31,13 @@ const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').re
   </head>
   <body>
     <main class="cv">
+      <p class="home"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/`}>← Portfolio</a></p>
       <header>
         <div>
           <h1>{profile.name}</h1>
           <p class="title">{profile.title}</p>
           <p class="contact">
-            {[email, phone, website, linkedin, github].filter(Boolean).map((l, i) => <>{i > 0 && <br />}{clean(l!)}</>)}
+            {contact.map((l) => <a href={l}>{l.startsWith('tel:') ? phone : clean(l)}</a>)}
           </p>
         </div>
         <Image class="photo" src={photo} alt={`Portrait of ${profile.name}`} width={360} loading="eager" />
@@ -95,13 +97,17 @@ const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').re
   .cv .job + .job { margin-top: 1.8rem; }
   .cv .langs { margin: 0; padding-left: 1.15rem; }
   .cv header > div { min-width: 0; }
-  .cv .contact { overflow-wrap: anywhere; }
+  .cv .contact a { display: block; width: fit-content; text-decoration: none; overflow-wrap: anywhere; }
+  .cv .home { margin: 0 0 0.5rem; }
+  .cv .home a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  @media screen { .cv .contact a { text-decoration: underline; padding-block: 0.15rem; } }
   @media screen and (max-width: 30rem) {
     .cv { padding: 1.5rem 1rem; }
     .cv header { gap: 1rem; align-items: flex-start; }
     .cv h1 { font-size: 1.6rem; }
-    .cv .photo { width: 5.5rem; }
+    .cv .photo { width: 4.5rem; }
+    .cv .contact { font-size: 0.85rem; }
   }
   @page { size: A4; margin: 14mm; }
-  @media print { .cv { padding: 0; max-width: none; } }
+  @media print { .cv .home { display: none; } .cv { padding: 0; max-width: none; } }
 </style>
