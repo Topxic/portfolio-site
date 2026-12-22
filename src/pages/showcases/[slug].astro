@@ -17,7 +17,7 @@ const short = (sha: string) => sha.slice(0, 7);
 ---
 <Base title={d.title} description={d.summary} image={d.poster}>
   <section><div class="wrap">
-    <p class="muted"><a href={`${base}/#showcases`}>← All showcases</a></p>
+    <p class="back"><a href={`${base}/#showcases`}>← All showcases</a></p>
     <h1>{d.title}</h1>
     <p class="lead muted">{d.summary}</p>
     <DemoCanvas app={d.demo} title={d.title} poster={d.poster} repo={d.repo} />
@@ -33,4 +33,4 @@ const short = (sha: string) => sha.slice(0, 7);
     <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>
   </div></section>
 </Base>
-<style>.lead { font-size: 1.15rem; max-width: 44rem; } .build { font-size: 0.85rem; margin-top: -0.75rem; }</style>
+<style>.back { margin: 0; } .back a { display: inline-flex; align-items: center; min-height: 2.75rem; } .lead { font-size: 1.15rem; max-width: 44rem; } .build { font-size: 0.85rem; margin-top: -0.75rem; }</style>
