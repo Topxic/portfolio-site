@@ -2,20 +2,21 @@
 // Lazy live demo. Nothing is downloaded until "Launch" is clicked; the demo runs in its own
 // iframe, so removing the iframe destroys the wasm module and frees its GPU memory.
 // On a phone it opens in a dialog that covers the page, since iPhones have no fullscreen for it.
-interface Props { app: string; title: string; poster?: string; repo: string; }
-const { app, title, poster, repo } = Astro.props;
+// `webgl`: the demo can also run on WebGL 2, for browsers without WebGPU.
+interface Props { app: string; title: string; poster?: string; repo: string; webgl?: boolean; }
+const { app, title, poster, repo, webgl = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<div class="demo" data-src={`${base}/demos/${app}/index.html`} data-title={title}>
+<div class="demo" data-src={`${base}/demos/${app}/index.html`} data-title={title} data-webgl={webgl ? '' : undefined}>
   <div class="stage">
     {poster && <img class="poster" src={base + poster} alt={`${title}, a still from the live demo`} width="1200" height="675" loading="lazy" decoding="async" />}
     <div class="overlay">
       <button class="btn launch" type="button">Launch live demo</button>
-      <p class="note">Runs in your browser on WebGPU. About 1 MB; loads only when you click.</p>
+      <p class="note">Runs in your browser on <span class="api">WebGPU</span>. About 1 MB; loads only when you click.</p>
     </div>
     <div class="message unsupported" tabindex="-1" hidden>
       <p>
-        Your browser does not provide WebGPU, so the live demo cannot run here. Try a recent Chrome,
+        Your browser does not provide {webgl ? 'WebGPU or WebGL 2' : 'WebGPU'}, so the live demo cannot run here. Try a recent Chrome,
         Edge or Safari, or build the desktop version from <a href={repo}>GitHub</a>.
       </p>
     </div>
@@ -42,6 +43,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const STALL_MS = 45_000;
   /** Screens on which the demo covers the page: narrow, or low and used with fingers. */
   const PHONE = '(max-width: 40rem), (max-height: 31.25rem) and (hover: none)';
+
+  /** Whether the demo can start on WebGPU. */
+  async function hasWebGPU() {
+    const gpu = (navigator as any).gpu;
+    return Boolean(gpu && (await gpu.requestAdapter().catch(() => null)));
+  }
+
+  /** Whether the demo can start on WebGL 2, which the engine only uses with float textures to draw to. */
+  function hasWebGL2() {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const usable = Boolean(gl?.getExtension('EXT_color_buffer_float'));
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // browsers allow only a few at a time
+    return usable;
+  }
 
   /**
    * Watches a demo page (the engine's web shell, same origin) from its first script on. Calls
@@ -115,6 +130,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const poster = demo.querySelector<HTMLElement>('.poster');
     let frame: HTMLIFrameElement | null = null;
     let unwatch = () => {};
+    const webgl = demo.dataset.webgl !== undefined;
+    if (webgl && !(navigator as any).gpu) get('.api').textContent = 'WebGL 2';
 
     // iPhones have no fullscreen for page elements.
     get('.full').hidden = !document.fullscreenEnabled;
@@ -149,12 +166,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     const start = async () => {
       launch.disabled = true;
-      launch.textContent = 'Checking WebGPU…';
-      const gpu = (navigator as any).gpu;
-      const adapter = gpu ? await gpu.requestAdapter().catch(() => null) : null;
+      launch.textContent = 'Checking your browser…';
+      const canRun = (await hasWebGPU()) || (webgl && hasWebGL2());
       launch.disabled = false;
       launch.textContent = 'Launch live demo';
-      if (!adapter) return showMessage(unsupported);
+      if (!canRun) return showMessage(unsupported);
 
       frame = document.createElement('iframe');
       frame.src = demo.dataset.src!;

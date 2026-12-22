@@ -58,7 +58,7 @@ const { github, email, linkedin } = profile.links;
 
   <section id="showcases"><div class="wrap">
     <h2>Showcases</h2>
-    <p class="muted">All of them run live in your browser (WebGPU) and natively on the desktop.</p>
+    <p class="muted">All of them run live in your browser (WebGPU or WebGL 2) and natively on the desktop.</p>
     <div class="grid wide">
       {showcases.map((s) => <ShowcaseCard id={s.id} title={s.data.title} summary={s.data.summary} tags={s.data.tags} poster={s.data.poster} />)}
     </div>

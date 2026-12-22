@@ -7,6 +7,8 @@ export interface BuildInfo {
   app: string;
   showcasesCommit: string;
   engineCommit: string;
+  /** Graphics APIs the demo can run on. Bundles that do not say need WebGPU. */
+  backends?: ('webgpu' | 'webgl2')[];
   emscripten?: string;
   builtAt?: string;
 }
