@@ -18,7 +18,7 @@ You report; you do not fix. Write only scratch scripts and screenshots, outside 
    Test a deployed URL instead only if you were given one.
 3. If Playwright has no browser: `npx playwright install chromium`.
 
-`scripts/qa/browser.mjs` has the helpers: `PROFILES`, `open(url, { profile, gpu, colorScheme })`,
+`scripts/qa/browser.mjs` has the helpers: `PROFILES`, `open(url, { profile, gpu, webgl, colorScheme })`,
 `launchDemo(page)`, `demoFrame(page)` and `demoShot(frame, file)`. Import it by absolute path from
 your scripts. Things to know:
 
@@ -26,7 +26,8 @@ your scripts. Things to know:
   `demoShot` for the demo and `page.screenshot` for the page before a launch.
 - WebGPU runs in software here, so demos are slow (20 to 40 s per capture). Run one browser at a
   time while a demo is running. Never report frame rate or loading time of a demo as a finding.
-- `gpu: false` simulates a browser without WebGPU.
+- `gpu: false` simulates a browser without WebGPU: the demos run on WebGL 2 there and should look
+  and behave the same. With `webgl: false` as well, no demo can run.
 - Send touch with `page.touchscreen.tap(x, y)`; for drags and pinches use a CDP session
   (`Input.dispatchTouchEvent`). Mouse events do not show what a phone user gets.
 
@@ -42,7 +43,8 @@ Cover each on `phone` and `desktop`; use the other profiles where a layout looks
    camera, fullscreen, stop, launch again. Is the scene large enough to see? Can every setting be
    reached and changed by touch? Does a drag on the demo scroll the page, or the reverse? Can a
    visitor tell what to do without a keyboard or a mouse wheel?
-4. **Failure.** No WebGPU; a demo file that fails to load (block it with `page.route`); a rotation
+4. **Other browsers.** Each demo once more with `gpu: false`: does it start, look the same and react
+   the same? Then neither WebGPU nor WebGL 2 (`webgl: false`); a demo file that fails to load (block it with `page.route`); a rotation
    or resize while a demo runs. Does the visitor get told what happened, and what they can do?
 5. **Keyboard and assistive technology.** Tab through each page, including into and out of a running
    demo. Check focus visibility, accessible names, and both colour themes.

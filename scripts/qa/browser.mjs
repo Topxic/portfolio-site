@@ -13,8 +13,15 @@ export const PROFILES = {
   desktop: { viewport: { width: 1280, height: 800 } },
 };
 
-/** Runs before the page's scripts: keeps the canvas texture readable and remembers the last one. */
+/** Runs before the page's scripts: keeps the canvas readable and remembers its last texture or context. */
 function hookCanvas() {
+  const { getContext } = HTMLCanvasElement.prototype;
+  HTMLCanvasElement.prototype.getContext = function (type, options, ...rest) {
+    if (type !== 'webgl2') return getContext.call(this, type, options, ...rest);
+    const context = getContext.call(this, type, { ...options, preserveDrawingBuffer: true }, ...rest);
+    if (this.isConnected) globalThis.__qaCanvas = this;
+    return context;
+  };
   if (!globalThis.GPUCanvasContext) return;
   const proto = GPUCanvasContext.prototype;
   const { configure, getCurrentTexture } = proto;
@@ -29,10 +36,11 @@ function hookCanvas() {
 }
 
 /**
- * Opens a page with the given profile. `gpu: false` hides WebGPU, as in a browser without it.
+ * Opens a page with the given profile. `gpu: false` hides WebGPU, as in a browser without it;
+ * the demos then run on WebGL 2. `webgl: false` hides WebGL 2 as well.
  * Returns { browser, page, problems }; problems collects page errors and console errors.
  */
-export async function open(url, { profile = 'desktop', gpu = true, colorScheme = 'light' } = {}) {
+export async function open(url, { profile = 'desktop', gpu = true, webgl = true, colorScheme = 'light' } = {}) {
   const browser = await chromium.launch({
     // Software WebGPU. Drawing to a canvas also needs the browser's own compositor on Vulkan;
     // without these flags the device is lost on the first frame and the demo stays black.
@@ -45,8 +53,16 @@ export async function open(url, { profile = 'desktop', gpu = true, colorScheme =
     ],
   });
   const context = await browser.newContext({ ...PROFILES[profile], colorScheme });
-  if (gpu) await context.addInitScript(hookCanvas);
-  else await context.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+  await context.addInitScript(hookCanvas);
+  if (!webgl) {
+    await context.addInitScript(() => {
+      const { getContext } = HTMLCanvasElement.prototype;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return type === 'webgl2' ? null : getContext.call(this, type, ...rest);
+      };
+    });
+  }
+  if (!gpu) await context.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
@@ -68,6 +84,8 @@ export async function launchDemo(page, seconds = 6) {
 /** Saves what the demo's canvas shows as a PNG. Returns the canvas size in pixels. */
 export async function demoShot(frame, file) {
   const shot = await frame.evaluate(async () => {
+    const webgl = globalThis.__qaCanvas;
+    if (webgl) return { width: webgl.width, height: webgl.height, png: webgl.toDataURL('image/png').split(',')[1] };
     // Runs after the app's own animation-frame callback, while its texture is still valid.
     const { texture, buffer, stride } = await new Promise((ok, fail) =>
       requestAnimationFrame(() => {
