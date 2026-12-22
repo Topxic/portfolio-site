@@ -1,9 +1,9 @@
 {
   "app": "cloud",
-  "showcasesCommit": "2bd205d60d8427f43e0b3ac3e725036225c66925",
+  "showcasesCommit": "a3e83d48a2c7ac5550f49697ce6a9af28ceb34f1",
   "showcasesDirty": false,
-  "engineCommit": "cfedbd96010a8471e37bd9a3ba28ca41a89d40c8",
+  "engineCommit": "2fad864fa22a1a54ce2f16dace104cfa9348c1b0",
   "engineDirty": false,
   "emscripten": "6.0.13",
-  "builtAt": "2026-12-22T07:33:48Z"
+  "builtAt": "2026-12-22T10:54:03Z"
 }
