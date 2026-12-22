@@ -6,7 +6,7 @@ import { listDemos, root } from './demos.mjs';
 
 // Versions of plr-engine's web/shell.html contract this site supports (see the engine's
 // web/README.md). Bundles built before the marker existed have none; they are accepted with a note.
-const SUPPORTED_SHELL = ['1'];
+const SUPPORTED_SHELL = ['1', '2'];
 
 const dir = resolve(process.argv[2] ?? join(root, 'public', 'demos'));
 const errors = [];
@@ -26,7 +26,9 @@ for (const app of listDemos()) {
     if (!html.includes(`src=${app}.js`) && !html.includes(`src="${app}.js"`)) {
       errors.push(`${app}: index.html does not load ${app}.js`);
     }
-    const shell = html.match(/name=["']?plr-shell["']?\s+content=["']?([\w.-]+)/)?.[1];
+    // The HTML minifier reorders the attributes and drops quotes, so find the tag first.
+    const marker = html.match(/<meta[^>]*\bname=["']?plr-shell\b[^>]*>/)?.[0];
+    const shell = marker?.match(/\bcontent=["']?([\w.-]+)/)?.[1];
     if (!shell) console.log(`${app}: note: no plr-shell marker (bundle predates the shell contract)`);
     else if (!SUPPORTED_SHELL.includes(shell)) {
       errors.push(`${app}: shell contract v${shell} is not supported (supported: ${SUPPORTED_SHELL.join(', ')})`);
