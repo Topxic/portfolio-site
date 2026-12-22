@@ -94,6 +94,14 @@ const clean = (l: string) => l.replace('mailto:', '').replace('https://', '').re
   .cv .job { break-inside: avoid; }
   .cv .job + .job { margin-top: 1.8rem; }
   .cv .langs { margin: 0; padding-left: 1.15rem; }
+  .cv header > div { min-width: 0; }
+  .cv .contact { overflow-wrap: anywhere; }
+  @media screen and (max-width: 30rem) {
+    .cv { padding: 1.5rem 1rem; }
+    .cv header { gap: 1rem; align-items: flex-start; }
+    .cv h1 { font-size: 1.6rem; }
+    .cv .photo { width: 5.5rem; }
+  }
   @page { size: A4; margin: 14mm; }
   @media print { .cv { padding: 0; max-width: none; } }
 </style>
