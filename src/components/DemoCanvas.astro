@@ -12,61 +12,143 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <button class="btn launch" type="button">Launch live demo</button>
       <p class="note">Runs in your browser on WebGPU. About 1 MB; loads only when you click.</p>
     </div>
-    <p class="fallback" hidden>
-      <span>
+    <div class="message unsupported" tabindex="-1" hidden>
+      <p>
         Your browser does not provide WebGPU, so the live demo cannot run here. Try a recent Chrome,
         Edge or Safari, or build the desktop version from <a href={repo}>GitHub</a>.
-      </span>
-    </p>
+      </p>
+    </div>
+    <div class="message failed" tabindex="-1" hidden>
+      <p>This demo failed to start. Check your connection and try again, or see the source on <a href={repo}>GitHub</a>.</p>
+      <p><button class="btn retry" type="button">Try again</button></p>
+    </div>
   </div>
   <div class="actions" hidden>
     <button class="btn secondary stop" type="button">Stop demo</button>
     <button class="btn secondary full" type="button">Fullscreen</button>
+    <p class="hint">Keyboard: <kbd>Esc</kbd> leaves the demo.</p>
   </div>
+  <p class="visually-hidden live" role="status"></p>
 </div>
 
 <script>
+  /** How long the demo's loading text may stay the same before the demo counts as failed. */
+  const STALL_MS = 45_000;
+
+  /**
+   * Watches a demo page (the engine's web shell, same origin) from its first script on. Calls
+   * `onFail` once if it reports an error or stops making progress before it runs, `onEscape` for
+   * every Escape pressed in it. Returns a function that stops watching.
+   */
+  function watch(frame: HTMLIFrameElement, onFail: () => void, onEscape: () => void) {
+    let page: Window | null = null;
+    let running = false;
+    let text = '';
+    let changed = performance.now();
+    const fail = () => {
+      clearInterval(timer);
+      onFail();
+    };
+    const timer = setInterval(() => {
+      const current = frame.contentWindow;
+      // A new iframe starts on about:blank; its real window replaces that one.
+      if (current && current !== page?.window && current.location.href !== 'about:blank') attach(current);
+      const status = page?.document.getElementById('status');
+      if (status?.hidden) running = true;
+      const now = status?.textContent ?? '';
+      if (running || now !== text) changed = performance.now();
+      text = now;
+      if (performance.now() - changed > STALL_MS) fail();
+    }, 50);
+
+    function attach(target: Window) {
+      page = target;
+      // Capture: a file that fails to load fires `error` on its element, which does not bubble.
+      target.addEventListener('error', (e) => {
+        if (!e.message?.startsWith('ResizeObserver')) fail(); // that one is harmless
+      }, true);
+      // Once it runs, only a crash of the wasm module itself ends the demo.
+      target.addEventListener('unhandledrejection', (e) => {
+        if (!running || e.reason?.name === 'RuntimeError') fail();
+      });
+      target.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') onEscape();
+      }, true);
+    }
+    return () => clearInterval(timer);
+  }
+
   document.querySelectorAll<HTMLElement>('.demo').forEach((demo) => {
-    const stage = demo.querySelector<HTMLElement>('.stage')!;
-    const overlay = demo.querySelector<HTMLElement>('.overlay')!;
-    const fallback = demo.querySelector<HTMLElement>('.fallback')!;
-    const actions = demo.querySelector<HTMLElement>('.actions')!;
-    const launch = demo.querySelector<HTMLButtonElement>('.launch')!;
+    const get = <T extends HTMLElement = HTMLElement>(selector: string) => demo.querySelector<T>(selector)!;
+    const stage = get('.stage');
+    const overlay = get('.overlay');
+    const unsupported = get('.unsupported');
+    const failed = get('.failed');
+    const actions = get('.actions');
+    const launch = get<HTMLButtonElement>('.launch');
+    const stopButton = get<HTMLButtonElement>('.stop');
+    const live = get('.live');
     const poster = demo.querySelector<HTMLElement>('.poster');
     let frame: HTMLIFrameElement | null = null;
+    let unwatch = () => {};
 
-    const stop = () => {
-      frame?.remove(); // drops the wasm module and its GPU resources
-      frame = null;
-      actions.hidden = true;
-      overlay.hidden = false;
-      if (poster) poster.hidden = false;
+    // iPhones have no fullscreen for page elements.
+    get('.full').hidden = !document.fullscreenEnabled;
+
+    /** Shows one of the overlay, a message, or (null) the running demo. */
+    const show = (panel: HTMLElement | null) => {
+      for (const p of [overlay, unsupported, failed]) p.hidden = p !== panel;
+      actions.hidden = panel !== null;
+      if (poster) poster.hidden = panel === null; // the live demo replaces the still
+    };
+    /** For the messages: focus moves with the visitor, and screen readers announce the text. */
+    const showMessage = (panel: HTMLElement) => {
+      show(panel);
+      panel.focus();
     };
 
-    launch.addEventListener('click', async () => {
+    const remove = () => {
+      unwatch();
+      frame?.remove(); // drops the wasm module and its GPU resources
+      frame = null;
+    };
+
+    const start = async () => {
       launch.disabled = true;
       launch.textContent = 'Checking WebGPU…';
       const gpu = (navigator as any).gpu;
       const adapter = gpu ? await gpu.requestAdapter().catch(() => null) : null;
-      if (!adapter) {
-        overlay.hidden = true;
-        fallback.hidden = false;
-        return;
-      }
+      launch.disabled = false;
+      launch.textContent = 'Launch live demo';
+      if (!adapter) return showMessage(unsupported);
+
       frame = document.createElement('iframe');
       frame.src = demo.dataset.src!;
       frame.title = `${demo.dataset.title} (interactive demo)`;
       frame.allow = 'fullscreen';
-      frame.setAttribute('loading', 'eager');
       stage.append(frame);
-      overlay.hidden = true;
-      if (poster) poster.hidden = true; // the live demo replaces the still
-      actions.hidden = false;
-      launch.disabled = false;
-      launch.textContent = 'Launch live demo';
+      show(null);
+      stopButton.focus({ preventScroll: true }); // the button that had the focus is gone
+      live.textContent = 'Demo started.';
+      unwatch = watch(
+        frame,
+        () => {
+          remove();
+          showMessage(failed);
+        },
+        () => stopButton.focus()
+      );
+    };
+
+    launch.addEventListener('click', start);
+    get('.retry').addEventListener('click', start);
+    stopButton.addEventListener('click', () => {
+      remove();
+      show(overlay);
+      launch.focus();
+      live.textContent = 'Demo stopped.';
     });
-    demo.querySelector('.stop')!.addEventListener('click', stop);
-    demo.querySelector('.full')!.addEventListener('click', () => frame?.requestFullscreen?.());
+    get('.full').addEventListener('click', () => frame?.requestFullscreen?.());
   });
 </script>
 
@@ -75,13 +157,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .stage { position: relative; aspect-ratio: 16 / 9; background: #0f0f12; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .poster[hidden] { display: none; }
   .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-  .overlay, .fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: 0.6rem; text-align: center; padding: 1rem; }
-  .overlay[hidden], .fallback[hidden] { display: none; }
+  .overlay, .message { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.6rem; text-align: center; padding: 1rem; }
+  .overlay[hidden], .message[hidden] { display: none; }
   .note { color: #cfd2d8; margin: 0; font-size: 0.9rem; }
-  .fallback { color: #e8e9ec; margin: 0; }
-  .fallback a { color: #9bbcff; }
+  .message { color: #e8e9ec; background: rgb(15 15 18 / 0.7); }
+  .message:focus { outline: none; }
+  .message p { margin: 0; max-width: 34rem; }
+  .message a { color: #9bbcff; }
   /* The iframe is created from script, so it lacks Astro's scoping attribute: style it globally. */
   .stage :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0f0f12; }
-  .actions { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
-  .actions[hidden] { display: none; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+  .actions[hidden], .full[hidden] { display: none; }
+  .hint { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  @media (hover: none) { .hint { display: none; } }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
