@@ -6,14 +6,14 @@ agree.
 
 | Repository | What it holds | Output |
 | --- | --- | --- |
-| [plr-engine](https://github.com/Topxic/plr-engine) | Rendering engine: one API, OpenGL (desktop) and WebGPU (web) backends, the web page shell | A library, `plr-shaderc`, test tools |
+| [plr-engine](https://github.com/Topxic/plr-engine) | Rendering engine: one API, OpenGL (desktop), WebGPU and WebGL 2 (web) backends, the web page shell | A library, `plr-shaderc`, test tools |
 | [showcases](https://github.com/Topxic/showcases) | The four demo apps (smoke2d, smoke3d, cloud, pathtracer) | Desktop apps; web bundles `<app>.html/.js/.wasm/.data` + `<app>.build-info.json` |
 | portfolio-site (this one) | The Astro site: profile, CV, showcase pages | Static site on Cloudflare Pages |
 
 ```mermaid
 flowchart LR
     subgraph engine["plr-engine"]
-        E1["push / PR"] --> E2["CI: unit, GL, golden,<br/>shader, WebGPU tests;<br/>web build"]
+        E1["push / PR"] --> E2["CI: unit, GL, golden,<br/>shader, browser tests;<br/>web build"]
     end
     subgraph showcases["showcases"]
         S0["PLR_ENGINE_COMMIT<br/>(pinned engine)"] --> S1["push / PR"]
@@ -33,14 +33,15 @@ flowchart LR
 ## Steps
 
 1. **Engine change.** A push or pull request on plr-engine runs its CI: unit tests, OpenGL tests
-   and golden images on Mesa llvmpipe, shader checks, the web build and the WebGPU tests in
-   headless Chromium.
+   and golden images on Mesa llvmpipe, shader checks, the web build and tests of both web
+   backends in headless Chromium.
 2. **Showcases pick it up when you bump `PLR_ENGINE_COMMIT`** in showcases' `CMakeLists.txt`.
    Nothing updates automatically, so a showcase never changes because the engine moved. Its CI
-   runs the shader checks and the render regression tests against the pinned engine.
+   runs the shader checks and the render regression tests against the pinned engine, the latter
+   also without compute shaders, as on WebGL 2.
 3. **Web bundles.** On every push, showcases CI builds the four apps for the web and uploads them
    as the `web-demos` artifact. Each bundle has a `build-info.json` with the showcases commit, the
-   engine commit, the Emscripten version and the build time.
+   engine commit, the graphics APIs the demo can run on, the Emscripten version and the build time.
 4. **Pull request on this repository.** On showcases `main`, the `publish-demos` job runs this
    site's `scripts/sync-demos.mjs` on the bundles and opens or updates one pull request (branch
    `demos/showcases-main`). It needs the `PORTFOLIO_PR_TOKEN` secret in showcases; see its README.

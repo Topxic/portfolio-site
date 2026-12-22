@@ -1,7 +1,7 @@
 # portfolio-site
 
 Static portfolio built with [Astro](https://astro.build): profile, experience, education and three
-live WebGPU showcases (from [showcases](https://github.com/Topxic/showcases)). English only; no tracking, no cookies.
+live showcases on WebGPU or WebGL 2 (from [showcases](https://github.com/Topxic/showcases)). English only; no tracking, no cookies.
 How the site, the showcases and the engine fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Develop
@@ -15,8 +15,9 @@ How the site, the showcases and the engine fit together is in [ARCHITECTURE.md](
 Run `./build-cv.sh` before `./run-site.sh` so the "Download CV" button has a PDF to serve.
 
 Demos are lazy: nothing is downloaded until a visitor clicks "Launch live demo", and the demo runs
-in an iframe so removing it frees the wasm module and its GPU memory. Without WebGPU the visitor sees
-the poster and a short note instead.
+in an iframe so removing it frees the wasm module and its GPU memory. The demos run on
+WebGPU, or on WebGL 2 where the browser has none (`backends` in a demo's `build-info.json` says what it
+can do). A visitor with neither sees the poster and a short note instead.
 
 ## Content: one source for the site and the PDF CV
 

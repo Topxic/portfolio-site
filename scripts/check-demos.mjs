@@ -6,7 +6,7 @@ import { listDemos, root } from './demos.mjs';
 
 // Versions of plr-engine's web/shell.html contract this site supports (see the engine's
 // web/README.md). Bundles built before the marker existed have none; they are accepted with a note.
-const SUPPORTED_SHELL = ['1', '2'];
+const SUPPORTED_SHELL = ['1', '2', '3'];
 
 const dir = resolve(process.argv[2] ?? join(root, 'public', 'demos'));
 const errors = [];
