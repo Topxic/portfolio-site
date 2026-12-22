@@ -1,6 +1,7 @@
 ---
 // Lazy live demo. Nothing is downloaded until "Launch" is clicked; the demo runs in its own
 // iframe, so removing the iframe destroys the wasm module and frees its GPU memory.
+// On a phone it opens in a dialog that covers the page, since iPhones have no fullscreen for it.
 interface Props { app: string; title: string; poster?: string; repo: string; }
 const { app, title, poster, repo } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -28,27 +29,49 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <button class="btn secondary full" type="button">Fullscreen</button>
     <p class="hint">Keyboard: <kbd>Esc</kbd> leaves the demo.</p>
   </div>
+  <dialog class="phone" aria-label={`${title} (interactive demo)`}>
+    <button class="close" type="button" aria-label="Close demo">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+    </button>
+  </dialog>
   <p class="visually-hidden live" role="status"></p>
 </div>
 
 <script>
   /** How long the demo's loading text may stay the same before the demo counts as failed. */
   const STALL_MS = 45_000;
+  /** Screens on which the demo covers the page: narrow, or low and used with fingers. */
+  const PHONE = '(max-width: 40rem), (max-height: 31.25rem) and (hover: none)';
 
   /**
    * Watches a demo page (the engine's web shell, same origin) from its first script on. Calls
    * `onFail` once if it reports an error or stops making progress before it runs, `onEscape` for
    * every Escape pressed in it. Returns a function that stops watching.
+   * Version 2 of the shell says itself how it is doing; the rest is for version 1, and for pages
+   * that cannot say it, for example because a script is missing.
    */
-  function watch(frame: HTMLIFrameElement, onFail: () => void, onEscape: () => void) {
+  function watch(frame: HTMLIFrameElement, onFail: (reason?: string) => void, onEscape: () => void) {
     let page: Window | null = null;
     let running = false;
     let text = '';
     let changed = performance.now();
-    const fail = () => {
+    let done = false;
+    const stop = () => {
+      done = true;
       clearInterval(timer);
-      onFail();
+      removeEventListener('message', onMessage);
     };
+    const fail = (reason?: string) => {
+      if (done) return;
+      stop();
+      onFail(reason);
+    };
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.contentWindow || e.origin !== location.origin || e.data?.source !== 'plr') return;
+      if (e.data.state === 'ready') running = true;
+      if (e.data.state === 'failed') fail(e.data.reason);
+    };
+    addEventListener('message', onMessage);
     const timer = setInterval(() => {
       const current = frame.contentWindow;
       // A new iframe starts on about:blank; its real window replaces that one.
@@ -75,7 +98,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         if (e.key === 'Escape') onEscape();
       }, true);
     }
-    return () => clearInterval(timer);
+    return stop;
   }
 
   document.querySelectorAll<HTMLElement>('.demo').forEach((demo) => {
@@ -88,6 +111,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const launch = get<HTMLButtonElement>('.launch');
     const stopButton = get<HTMLButtonElement>('.stop');
     const live = get('.live');
+    const dialog = get<HTMLDialogElement>('dialog');
     const poster = demo.querySelector<HTMLElement>('.poster');
     let frame: HTMLIFrameElement | null = null;
     let unwatch = () => {};
@@ -111,6 +135,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       unwatch();
       frame?.remove(); // drops the wasm module and its GPU resources
       frame = null;
+      if (dialog.open) dialog.close();
+      document.documentElement.style.overflow = '';
+      // Opening the dialog added a step for the phone's Back button; take it back if unused.
+      if (history.state?.demo) history.back();
+    };
+    const stop = () => {
+      remove();
+      show(overlay);
+      launch.focus();
+      live.textContent = 'Demo stopped.';
     };
 
     const start = async () => {
@@ -126,27 +160,37 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       frame.src = demo.dataset.src!;
       frame.title = `${demo.dataset.title} (interactive demo)`;
       frame.allow = 'fullscreen';
-      stage.append(frame);
-      show(null);
-      stopButton.focus({ preventScroll: true }); // the button that had the focus is gone
+      if (matchMedia(PHONE).matches) {
+        dialog.append(frame);
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden'; // the page behind stays where it is
+        history.pushState({ demo: true }, '');
+      } else {
+        stage.append(frame);
+        show(null);
+        stopButton.focus({ preventScroll: true }); // the button that had the focus is gone
+      }
       live.textContent = 'Demo started.';
       unwatch = watch(
         frame,
-        () => {
+        (reason) => {
           remove();
-          showMessage(failed);
+          showMessage(reason === 'unsupported' ? unsupported : failed);
         },
-        () => stopButton.focus()
+        () => (dialog.open ? get('.close') : stopButton).focus()
       );
     };
 
     launch.addEventListener('click', start);
     get('.retry').addEventListener('click', start);
-    stopButton.addEventListener('click', () => {
-      remove();
-      show(overlay);
-      launch.focus();
-      live.textContent = 'Demo stopped.';
+    stopButton.addEventListener('click', stop);
+    get('.close').addEventListener('click', stop);
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault(); // Escape: stop the demo as well, not only the dialog
+      stop();
+    });
+    addEventListener('popstate', () => {
+      if (dialog.open) stop();
     });
     get('.full').addEventListener('click', () => frame?.requestFullscreen?.());
   });
@@ -165,6 +209,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .message p { margin: 0; max-width: 34rem; }
   .message a { color: #9bbcff; }
   /* The iframe is created from script, so it lacks Astro's scoping attribute: style it globally. */
+  .phone { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0f0f12; overflow: hidden; }
+  .phone :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  .close { position: absolute; z-index: 1; top: calc(0.6rem + env(safe-area-inset-top)); left: calc(0.6rem + env(safe-area-inset-left)); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgb(20 38 66 / 0.88); cursor: pointer; }
   .stage :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0f0f12; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
   .actions[hidden], .full[hidden] { display: none; }
