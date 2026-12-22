@@ -1,6 +1,6 @@
 # portfolio-site
 
-Static portfolio built with [Astro](https://astro.build): profile, experience, education and three
+Static portfolio built with [Astro](https://astro.build): profile, experience, education and four
 live showcases on WebGPU or WebGL 2 (from [showcases](https://github.com/Topxic/showcases)). English only; no tracking, no cookies.
 How the site, the showcases and the engine fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 

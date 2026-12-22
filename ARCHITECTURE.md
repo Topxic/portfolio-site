@@ -7,7 +7,7 @@ agree.
 | Repository | What it holds | Output |
 | --- | --- | --- |
 | [plr-engine](https://github.com/Topxic/plr-engine) | Rendering engine: one API, OpenGL (desktop), WebGPU and WebGL 2 (web) backends, the web page shell | A library, `plr-shaderc`, test tools |
-| [showcases](https://github.com/Topxic/showcases) | The four demo apps (smoke2d, smoke3d, cloud, pathtracer) | Desktop apps; web bundles `<app>.html/.js/.wasm/.data` + `<app>.build-info.json` |
+| [showcases](https://github.com/Topxic/showcases) | The five demo apps (smoke2d, smoke3d, cloud, pathtracer, wordspace) | Desktop apps; web bundles `<app>.html/.js/.wasm/.data` + `<app>.build-info.json` |
 | portfolio-site (this one) | The Astro site: profile, CV, showcase pages | Static site on Cloudflare Pages |
 
 ```mermaid
@@ -39,7 +39,7 @@ flowchart LR
    Nothing updates automatically, so a showcase never changes because the engine moved. Its CI
    runs the shader checks and the render regression tests against the pinned engine, the latter
    also without compute shaders, as on WebGL 2.
-3. **Web bundles.** On every push, showcases CI builds the four apps for the web and uploads them
+3. **Web bundles.** On every push, showcases CI builds the five apps for the web and uploads them
    as the `web-demos` artifact. Each bundle has a `build-info.json` with the showcases commit, the
    engine commit, the graphics APIs the demo can run on, the Emscripten version and the build time.
 4. **Pull request on this repository.** On showcases `main`, the `publish-demos` job runs this
