@@ -1,10 +1,10 @@
 {
   "app": "smoke2d",
-  "showcasesCommit": "751e7b0311b9366cb02895cf78681711981b357d",
+  "showcasesCommit": "b143af073819d9dd2d0fc8007ba3ddf2a00d9270",
   "showcasesDirty": false,
-  "engineCommit": "91500a32f1c470459da3d5b08a1a6830d423c6cb",
+  "engineCommit": "5cb445f55fa20ee3cfc5d55dc6e7b5be81866fb8",
   "engineDirty": false,
   "backends": ["webgpu", "webgl2"],
   "emscripten": "6.0.13",
-  "builtAt": "2026-12-23T07:30:48Z"
+  "builtAt": "2026-12-23T08:47:06Z"
 }
