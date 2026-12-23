@@ -17,7 +17,8 @@ Run `./build-cv.sh` before `./run-site.sh` so the "Download CV" button has a PDF
 Demos are lazy: nothing is downloaded until a visitor clicks "Launch live demo", and the demo runs
 in an iframe so removing it frees the wasm module and its GPU memory. The demos run on
 WebGPU, or on WebGL 2 where the browser has none (`backends` in a demo's `build-info.json` says what it
-can do). A visitor with neither sees the poster and a short note instead.
+can do). A visitor with neither sees the poster and a short note instead. Where the browser draws without a
+GPU, a warning comes before the demo starts, with steps to fix it (`src/lib/graphics.ts` decides).
 
 ## Content: one source for the site and the PDF CV
 
@@ -76,6 +77,7 @@ The demo pull requests that showcases opens bump the patch version themselves.
 | Command | What it checks |
 | --- | --- |
 | `npm run check` | `astro check`: types and Astro diagnostics |
+| `npm test` | Unit tests: when a demo counts as running without a GPU |
 | `npm run check-demos [-- dir]` | Every demo listed by the showcase pages has its `index.html`, `.js` and `.wasm` in `public/demos` (or `dir`), the page has the `#canvas` and `#status` elements `DemoCanvas` needs, the engine's page-shell version is supported, and `build-info.json` parses |
 | `npm run check-links` | After `npm run build`: every internal link and asset in `dist/` exists |
 | `npm run check-version [-- base]` | `package.json`'s version is `major.minor.patch`, higher than on `base` (default `origin/main`), and matches `package-lock.json` |

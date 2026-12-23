@@ -2,6 +2,7 @@
 // Lazy live demo. Nothing is downloaded until "Launch" is clicked; the demo runs in its own
 // iframe, so removing the iframe destroys the wasm module and frees its GPU memory.
 // On a phone it opens in a dialog that covers the page, since iPhones have no fullscreen for it.
+// Without a GPU the visitor is warned first, since the demo then runs in slow motion.
 // `webgl`: the demo can also run on WebGL 2, for browsers without WebGPU.
 interface Props { app: string; title: string; poster?: string; repo: string; webgl?: boolean; }
 const { app, title, poster, repo, webgl = false } = Astro.props;
@@ -13,6 +14,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <div class="overlay">
       <button class="btn launch" type="button">Launch live demo</button>
       <p class="note">Runs in your browser on <span class="api">WebGPU</span>. About 1 MB; loads only when you click.</p>
+    </div>
+    <div class="message slow" tabindex="-1" hidden>
+      <p><strong>No graphics card (GPU) detected.</strong> The demo may run drastically slower and make this page hard to use.</p>
+      <p><button class="btn anyway" type="button">Start anyway</button></p>
     </div>
     <div class="message unsupported" tabindex="-1" hidden>
       <p>
@@ -30,6 +35,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <button class="btn secondary full" type="button">Fullscreen</button>
     <p class="hint">Keyboard: <kbd>Esc</kbd> leaves the demo.</p>
   </div>
+  <section class="help" aria-label="Help with the graphics card" hidden>
+    <h2>How to get the demo running on your GPU</h2>
+    <p>
+      The demo needs a graphics card (GPU). Almost every computer and phone has one, so most likely
+      your browser is just not using it. Try these steps in order:
+    </p>
+    <ol>
+      <li data-browser="chromium">
+        Open <code>chrome://settings/system</code>, turn on <b>Use graphics acceleration when available</b> and
+        relaunch the browser. Web pages may not link there, so copy the address.
+      </li>
+      <li data-browser="firefox">
+        Open <code>about:preferences</code> and find <b>Performance</b>. Tick <b>Use recommended performance
+        settings</b>, or untick it and tick <b>Use hardware acceleration when available</b>. Restart Firefox.
+      </li>
+      <li>Install pending updates for your browser, your system and your graphics driver, then restart the device.</li>
+      <li data-browser="chromium">
+        Open <code>chrome://gpu</code>. <b>WebGL</b> or <b>WebGPU</b> should say “Hardware accelerated”. If both
+        say “Software only” or “Disabled”, the browser may be blocking your driver:
+        set <code>chrome://flags/#ignore-gpu-blocklist</code> to <b>Enabled</b> and relaunch. Set it back if
+        pages start to flicker or crash.
+      </li>
+      <li data-browser="firefox">
+        Open <code>about:support</code> and look under <b>Graphics</b>. If the WebGL renderer is “llvmpipe” or
+        “Basic Render”, Firefox does not use your GPU, and the notes there say why.
+      </li>
+      <li>Try another browser. One can use the GPU where another does not.</li>
+      <li>On a remote desktop or a virtual machine there is often no GPU. Open this page directly on your device.</li>
+    </ol>
+  </section>
   <dialog class="phone" aria-label={`${title} (interactive demo)`}>
     <button class="close" type="button" aria-label="Close demo">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
@@ -39,24 +74,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </div>
 
 <script>
+  import { checkGraphics } from '../lib/graphics';
+
   /** How long the demo's loading text may stay the same before the demo counts as failed. */
   const STALL_MS = 45_000;
   /** Screens on which the demo covers the page: narrow, or low and used with fingers. */
   const PHONE = '(max-width: 40rem), (max-height: 31.25rem) and (hover: none)';
 
-  /** Whether the demo can start on WebGPU. */
-  async function hasWebGPU() {
-    const gpu = (navigator as any).gpu;
-    return Boolean(gpu && (await gpu.requestAdapter().catch(() => null)));
-  }
-
-  /** Whether the demo can start on WebGL 2, which the engine only uses with float textures to draw to. */
-  function hasWebGL2() {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const usable = Boolean(gl?.getExtension('EXT_color_buffer_float'));
-    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // browsers allow only a few at a time
-    return usable;
-  }
+  /** Which browser's settings the help describes; the others get only the general steps. */
+  const BROWSER = /Android|iPhone|iPad/.test(navigator.userAgent) ? 'mobile'
+    : /Firefox\//.test(navigator.userAgent) ? 'firefox'
+    : /Chrome\//.test(navigator.userAgent) ? 'chromium' : 'other';
 
   /**
    * Watches a demo page (the engine's web shell, same origin) from its first script on. Calls
@@ -122,6 +150,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const overlay = get('.overlay');
     const unsupported = get('.unsupported');
     const failed = get('.failed');
+    const slow = get('.slow');
+    const help = get('.help');
     const actions = get('.actions');
     const launch = get<HTMLButtonElement>('.launch');
     const stopButton = get<HTMLButtonElement>('.stop');
@@ -130,6 +160,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const poster = demo.querySelector<HTMLElement>('.poster');
     let frame: HTMLIFrameElement | null = null;
     let unwatch = () => {};
+    let acceptedSlow = false; // warn once, not at every start
+    for (const step of help.querySelectorAll<HTMLElement>('[data-browser]')) step.hidden = step.dataset.browser !== BROWSER;
     const webgl = demo.dataset.webgl !== undefined;
     if (webgl && !(navigator as any).gpu) get('.api').textContent = 'WebGL 2';
 
@@ -138,7 +170,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     /** Shows one of the overlay, a message, or (null) the running demo. */
     const show = (panel: HTMLElement | null) => {
-      for (const p of [overlay, unsupported, failed]) p.hidden = p !== panel;
+      for (const p of [overlay, unsupported, failed, slow]) p.hidden = p !== panel;
       actions.hidden = panel !== null;
       if (poster) poster.hidden = panel === null; // the live demo replaces the still
     };
@@ -167,13 +199,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const start = async () => {
       launch.disabled = true;
       launch.textContent = 'Checking your browser…';
-      const canRun = (await hasWebGPU()) || (webgl && hasWebGL2());
+      const { backend, software } = await checkGraphics(webgl);
       launch.disabled = false;
       launch.textContent = 'Launch live demo';
-      if (!canRun) return showMessage(unsupported);
+      help.hidden = backend !== null && !software;
+      if (!backend) return showMessage(unsupported);
+      if (software && !acceptedSlow) return showMessage(slow);
 
       frame = document.createElement('iframe');
-      frame.src = demo.dataset.src!;
+      // The engine takes any WebGPU it gets, so it has to be told when WebGL 2 is the choice.
+      frame.src = demo.dataset.src! + (backend === 'webgl2' ? '?backend=webgl2' : '');
       frame.title = `${demo.dataset.title} (interactive demo)`;
       frame.allow = 'fullscreen';
       if (matchMedia(PHONE).matches) {
@@ -198,6 +233,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     };
 
     launch.addEventListener('click', start);
+    get('.anyway').addEventListener('click', () => {
+      acceptedSlow = true;
+      start();
+    });
     get('.retry').addEventListener('click', start);
     stopButton.addEventListener('click', stop);
     get('.close').addEventListener('click', stop);
@@ -229,6 +268,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .phone :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
   .close { position: absolute; z-index: 1; top: calc(0.6rem + env(safe-area-inset-top)); left: calc(0.6rem + env(safe-area-inset-left)); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgb(20 38 66 / 0.88); cursor: pointer; }
   .stage :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0f0f12; }
+  .help { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--warn-bg); color: var(--warn-text); }
+  .help[hidden], .help li[hidden] { display: none; }
+  .help h2 { font-size: 1.15rem; }
+  .help p { margin: 0 0 0.6rem; }
+  .help ol { margin: 0; padding-left: 1.4rem; }
+  .help li + li { margin-top: 0.4rem; }
+  .help code { overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
   .actions[hidden], .full[hidden] { display: none; }
   .hint { margin: 0; color: var(--muted); font-size: 0.9rem; }
