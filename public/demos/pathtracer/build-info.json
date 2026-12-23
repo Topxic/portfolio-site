@@ -1,10 +1,10 @@
 {
   "app": "pathtracer",
-  "showcasesCommit": "b143af073819d9dd2d0fc8007ba3ddf2a00d9270",
+  "showcasesCommit": "dad91820367cea988c8b3eb351b32e257a1538dd",
   "showcasesDirty": false,
-  "engineCommit": "5cb445f55fa20ee3cfc5d55dc6e7b5be81866fb8",
+  "engineCommit": "4eaffcc4f0e6053589a1bcb91dc5ffc46d9e269d",
   "engineDirty": false,
   "backends": ["webgpu", "webgl2"],
   "emscripten": "6.0.13",
-  "builtAt": "2026-12-23T08:47:07Z"
+  "builtAt": "2026-12-23T08:54:00Z"
 }
