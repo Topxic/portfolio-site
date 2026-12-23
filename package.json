@@ -2,7 +2,7 @@
   "name": "portfolio-site",
   "private": true,
   "type": "module",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "engines": {
     "node": ">=22"
   },
