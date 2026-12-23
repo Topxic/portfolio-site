@@ -1,10 +1,10 @@
 {
   "app": "wordspace",
-  "showcasesCommit": "c588feb33baba08d5ced9c62a95a568ab2bfc61e",
+  "showcasesCommit": "a090bd864ddfffdcfc10a1904ecb5c8ab174d71f",
   "showcasesDirty": false,
   "engineCommit": "91500a32f1c470459da3d5b08a1a6830d423c6cb",
   "engineDirty": false,
   "backends": ["webgpu", "webgl2"],
   "emscripten": "6.0.13",
-  "builtAt": "2026-12-22T20:38:48Z"
+  "builtAt": "2026-12-23T06:59:33Z"
 }
