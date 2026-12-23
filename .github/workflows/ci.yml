@@ -26,6 +26,7 @@ jobs:
       - if: github.event_name == 'pull_request'
         run: npm run check-version -- "origin/$GITHUB_BASE_REF"
       - run: npm run check
+      - run: npm test
       - run: npm run build
       - run: npm run check-demos -- dist/demos
       - run: npm run check-links
