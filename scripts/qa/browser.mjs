@@ -74,9 +74,13 @@ export async function open(url, { profile = 'desktop', gpu = true, webgl = true,
 /** The demo's iframe, once "Launch live demo" has been pressed. */
 export const demoFrame = (page) => page.frames().find((f) => f.url().includes('/demos/'));
 
-/** Presses the launch button and gives the demo time to start. */
+/** Presses the launch button, accepts the no-GPU warning and gives the demo time to start. */
 export async function launchDemo(page, seconds = 6) {
   await page.locator('.launch').click();
+  // Software rendering, as here, brings up the no-GPU warning first.
+  await page.locator('.anyway, .demo iframe').filter({ visible: true }).first().waitFor();
+  const anyway = page.locator('.anyway');
+  if (await anyway.isVisible()) await anyway.click();
   await page.waitForTimeout(seconds * 1000);
   return demoFrame(page);
 }
