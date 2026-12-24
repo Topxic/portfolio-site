@@ -1,10 +1,10 @@
 {
   "app": "cloud",
-  "showcasesCommit": "bacca93539aec94ad4630b72e7d2ff77e6d7dd94",
+  "showcasesCommit": "113e4281e077e0a40347273509cf8c0541e4760c",
   "showcasesDirty": false,
   "engineCommit": "7cd6d77b4e9794e45b1b7a80b709dea7d29d0819",
   "engineDirty": false,
   "backends": ["webgpu", "webgl2"],
   "emscripten": "6.0.13",
-  "builtAt": "2026-12-24T16:40:37Z"
+  "builtAt": "2026-12-24T20:34:35Z"
 }
