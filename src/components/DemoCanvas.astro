@@ -138,7 +138,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         if (!running || e.reason?.name === 'RuntimeError') fail();
       });
       target.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') onEscape();
+        // In a text field of the demo, Escape first ends the typing.
+        if (e.key === 'Escape' && !(target as any).plrTyping) onEscape();
       }, true);
     }
     return stop;
