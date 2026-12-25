@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Camera test for the splat showcase</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 42rem; padding: 1.25rem 1rem 3rem; background: #0f0f12; color: #e4e6ea; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+  p { margin: .5rem 0; }
+  .quiet { color: #a3a8b3; font-size: .9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+  button, .pick { font: inherit; font-weight: 600; min-height: 48px; padding: .6rem 1.1rem; border-radius: 10px; border: 1px solid #4b5060; background: #1c1e26; color: inherit; cursor: pointer; display: inline-flex; align-items: center; }
+  .pick.main { background: #3b6fe0; border-color: #3b6fe0; color: #fff; }
+  .pick:focus-within, button:focus-visible { outline: 3px solid #9dbcff; outline-offset: 2px; }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .busy .pick { opacity: .45; pointer-events: none; }
+  progress { width: 100%; height: 10px; }
+  canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #16171d; border-radius: 10px; touch-action: none; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #16171d; padding: .8rem; border-radius: 10px; font-size: .8rem; }
+  .verdict { font-size: 1.15rem; font-weight: 600; }
+  .good { color: #7fd99a; } .bad { color: #ff9d8a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Can this device find the cameras in a video?</h1>
+<p>Film a still object for 20 to 40 seconds. Walk slowly around it, keep it in the middle, and use good light.</p>
+<div class="row" id="pickers">
+  <label class="pick main" id="film">Film now<input type="file" accept="video/*" capture="environment"></label>
+  <label class="pick">Choose a video<input type="file" accept="video/*"></label>
+</div>
+<p class="quiet">The video stays on this device. Keep this page open and in front until it is done.</p>
+<p id="crashed" class="bad" hidden></p>
+<section id="run" hidden aria-live="polite">
+  <p id="stage"></p>
+  <progress id="bar" max="1" value="0"></progress>
+</section>
+<section id="result" hidden>
+  <p class="verdict" id="verdict"></p>
+  <canvas id="view" aria-label="Camera positions and points found, drag to turn"></canvas>
+  <p class="quiet">Blue: the camera's path. Drag to turn.</p>
+</section>
+<section id="report" hidden>
+  <pre id="text"></pre>
+  <button id="copy" type="button">Copy the report</button>
+</section>
+<p class="quiet">Uses <a href="colmap/LICENSE" style="color:inherit">COLMAP, built by colmap-wasm</a> (<a href="colmap/THIRD_PARTY_NOTICES.md" style="color:inherit">notices</a>).</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
