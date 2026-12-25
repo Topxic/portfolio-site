@@ -1,0 +1,26 @@
+# Publishes the throwaway test page in experiments/splat-cameras to a Cloudflare Pages preview address,
+# https://splat-cameras.portfolio-site-d19.pages.dev. The live site is not touched: that is --branch=main.
+name: splat-cameras
+
+on:
+  push:
+    branches: [claude/project-thread-bxrfso]
+    paths: [experiments/splat-cameras/**, .github/workflows/splat-cameras.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: experiments/splat-cameras/build.sh
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy experiments/splat-cameras/dist --project-name=portfolio-site --branch=splat-cameras
