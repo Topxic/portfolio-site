@@ -17,9 +17,13 @@
   .pick.main { background: #3b6fe0; border-color: #3b6fe0; color: #fff; }
   .pick:focus-within, button:focus-visible { outline: 3px solid #9dbcff; outline-offset: 2px; }
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .busy .pick { opacity: .45; pointer-events: none; }
+  .busy :is(.pick, #again, select) { opacity: .45; pointer-events: none; }
   progress { width: 100%; height: 10px; }
   canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #16171d; border-radius: 10px; touch-action: none; }
+  select { font: inherit; min-height: 44px; padding: .3rem .6rem; border-radius: 10px; background: #1c1e26; color: inherit; border: 1px solid #4b5060; max-width: 100%; }
+  #frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; margin-top: 1rem; }
+  #frames img { width: 100%; display: block; border: 3px solid; }
+  #frames .found { border-color: #7fd99a; } #frames .missing { border-color: #ff7a63; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #16171d; padding: .8rem; border-radius: 10px; font-size: .8rem; }
   .verdict { font-size: 1.15rem; font-weight: 600; }
   .good { color: #7fd99a; } .bad { color: #ff9d8a; }
@@ -33,6 +37,14 @@
   <label class="pick main" id="film">Film now<input type="file" accept="video/*" capture="environment"></label>
   <label class="pick">Choose a video<input type="file" accept="video/*"></label>
 </div>
+<p><label>Detail
+  <select id="detail">
+    <option value="40,640">Low: 40 frames, 640 px</option>
+    <option value="80,960">Medium: 80 frames, 960 px</option>
+    <option value="80,1280">High: 80 frames, 1280 px</option>
+    <option value="120,1280">Highest: 120 frames, 1280 px</option>
+  </select></label></p>
+<button id="again" type="button" hidden>Same video again</button>
 <p class="quiet">The video stays on this device. Keep this page open and in front until it is done.</p>
 <p id="crashed" class="bad" hidden></p>
 <section id="run" hidden aria-live="polite">
@@ -43,6 +55,8 @@
   <p class="verdict" id="verdict"></p>
   <canvas id="view" aria-label="Camera positions and points found, drag to turn"></canvas>
   <p class="quiet">Blue: the camera's path. Drag to turn.</p>
+  <div id="frames"></div>
+  <p class="quiet">Green: camera found. Red: missing.</p>
 </section>
 <section id="report" hidden>
   <pre id="text"></pre>

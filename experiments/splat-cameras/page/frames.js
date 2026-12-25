@@ -9,8 +9,11 @@ function once(target, event, ms = 15000) {
   });
 }
 
-/** Variance of the Laplacian of the brightness: higher is sharper. */
-function sharpness(context, width, height) {
+/** Variance of the Laplacian of the brightness, on a small copy to save time: higher is sharper. */
+function sharpness(source, small) {
+  const { width, height } = small.canvas;
+  small.drawImage(source, 0, 0, width, height);
+  const context = small;
   const { data } = context.getImageData(0, 0, width, height);
   const luma = new Float32Array(width * height);
   for (let i = 0; i < luma.length; i++) luma[i] = 0.3 * data[4 * i] + 0.59 * data[4 * i + 1] + 0.11 * data[4 * i + 2];
@@ -24,7 +27,7 @@ function sharpness(context, width, height) {
   return squares / n - (sum / n) ** 2;
 }
 
-/** Returns { frames: [{ name, data }], width, height, duration, source }. */
+/** Returns { frames: [{ name, data, sharpness }], width, height, duration, source }. */
 export async function pickFrames(file, count, longSide, onProgress) {
   const video = document.createElement('video');
   video.muted = true;
@@ -51,8 +54,13 @@ export async function pickFrames(file, count, longSide, onProgress) {
     const canvas = document.createElement('canvas'), best = document.createElement('canvas');
     canvas.width = best.width = width;
     canvas.height = best.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const context = canvas.getContext('2d');
     const keep = best.getContext('2d');
+    const smallCanvas = document.createElement('canvas');
+    const shrink = Math.min(1, 480 / Math.max(width, height));
+    smallCanvas.width = Math.round(width * shrink);
+    smallCanvas.height = Math.round(height * shrink);
+    const small = smallCanvas.getContext('2d', { willReadFrequently: true });
 
     const frames = [];
     const total = count * CANDIDATES;
@@ -64,13 +72,13 @@ export async function pickFrames(file, count, longSide, onProgress) {
         video.currentTime = Math.min(time, duration - 0.05);
         await Promise.race([seeked, failed]);
         context.drawImage(video, 0, 0, width, height);
-        const s = sharpness(context, width, height);
+        const s = sharpness(canvas, small);
         if (s > top) { top = s; keep.drawImage(canvas, 0, 0); }
         onProgress(i * CANDIDATES + c + 1, total);
       }
       const data = await new Promise((resolve) => best.toBlob(resolve, 'image/jpeg', 0.95));
       if (!data) throw new Error('A frame could not be stored.');
-      frames.push({ name: `${String(i).padStart(4, '0')}.jpg`, data });
+      frames.push({ name: `${String(i).padStart(4, '0')}.jpg`, data, sharpness: top });
     }
     return { frames, width, height, duration, source: `${videoWidth}x${videoHeight}` };
   } finally {

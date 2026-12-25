@@ -4,18 +4,19 @@ import { showModel } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(hover: none) and (pointer: coarse)').matches;
-// ?frames= and ?size= try other settings.
+// ?frames= and ?size= replace the choice in the list.
 const query = new URLSearchParams(location.search);
 const settings = {
-  frames: Number(query.get('frames')) || (phone ? 40 : 100),
-  longSide: Number(query.get('size')) || (phone ? 640 : 960),
+  frames: 0,
+  longSide: 0,
   // Safari does not say how much memory there is, and each worker needs a lot.
-  workers: phone ? Math.min(2, defaultWorkers()) : defaultWorkers(),
+  workers: phone ? Math.min(navigator.deviceMemory >= 6 ? 4 : 2, defaultWorkers()) : defaultWorkers(),
   batch: phone ? 8 : 48, // image pairs per piece of GPU work; long pieces freeze a phone
 };
 const PASS_SHARE = 0.8, PASS_SECONDS = 180;
 const LAST = 'splat-cameras-running';
 
+$('detail').value = phone ? '80,1280' : '120,1280';
 $('film').hidden = !phone; // desktops have no camera app to open
 
 // A phone closes a page that takes too much memory, without an error. The next visit can tell.
@@ -48,9 +49,27 @@ async function describeGpu() {
   ];
 }
 
+/** One small picture per frame, marked by whether its camera was found. */
+function showFrames(frames, images) {
+  for (const old of $('frames').children) URL.revokeObjectURL(old.src);
+  $('frames').replaceChildren(...frames.map((frame, i) => {
+    const picture = new Image();
+    picture.src = URL.createObjectURL(frame.data);
+    picture.className = images[i].registered ? 'found' : 'missing';
+    picture.alt = `Frame ${i + 1}: camera ${images[i].registered ? 'found' : 'missing'}`;
+    return picture;
+  }));
+}
+
+const average = (values) => values.reduce((sum, v) => sum + v, 0) / Math.max(1, values.length);
 const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`;
 
+let lastFile;
 async function run(file) {
+  lastFile = file;
+  const [frames, longSide] = $('detail').value.split(',').map(Number);
+  settings.frames = Number(query.get('frames')) || frames;
+  settings.longSide = Number(query.get('size')) || longSide;
   document.body.classList.add('busy');
   $('crashed').hidden = $('result').hidden = $('report').hidden = true;
   $('run').hidden = false;
@@ -93,13 +112,17 @@ async function run(file) {
     lines.push(
       `Cameras: ${found} of ${video.frames.length}, ${model.points.length} points, error ${error.toFixed(2)} px, focal ${model.camera.focal.toFixed(0)} px`,
       `Time: video ${seconds(times[1] - times[0])}, details ${seconds(times[2] - times[1])}, comparing ${seconds(times[3] - times[2])}, cameras ${seconds(times[4] - times[3])}, total ${seconds(total)}`,
-      `Details per frame: ${Math.round(features.reduce((sum, f) => sum + f.count, 0) / features.length)}`,
+      `Details per frame: ${Math.round(average(features.map((f) => f.count)))}, fewest ${Math.min(...features.map((f) => f.count))}`,
+      `Matches with the next frame: ${matches.filter((m) => m.b === m.a + 1).sort((m, n) => m.a - n.a).map((m) => m.ia.length).join(' ')}`,
+      `Sharpness: ${video.frames.map((f) => Math.round(f.sharpness)).join(' ')}`,
+      `Found (#) and missing (.): ${model.images.map((i) => (i.registered ? '#' : '.')).join('')}`,
     );
     $('verdict').className = `verdict ${enough && quick ? 'good' : 'bad'}`;
     $('verdict').textContent = !enough
-      ? `Only ${found} of ${video.frames.length} frames got a camera. Try again with a slower walk around the object.`
+      ? `Only ${found} of ${video.frames.length} frames got a camera.`
       : `${found} of ${video.frames.length} frames got a camera in ${seconds(total)}${quick ? '. This device passes.' : ', which is slower than the 3 minutes planned.'}`;
     $('result').hidden = false;
+    showFrames(video.frames, model.images);
     if (model.points.length) showModel($('view'), model);
     window.lastModel = model; // for the automatic test
   } catch (e) {
@@ -111,7 +134,7 @@ async function run(file) {
     localStorage.removeItem(LAST);
     lock?.release();
     $('run').hidden = true;
-    $('report').hidden = false;
+    $('report').hidden = $('again').hidden = false;
     $('text').textContent = lines.join('\n');
     document.body.classList.remove('busy');
   }
@@ -123,6 +146,8 @@ for (const input of document.querySelectorAll('input[type=file]'))
     input.value = '';
     if (file) run(file);
   });
+
+$('again').addEventListener('click', () => run(lastFile));
 
 $('copy').addEventListener('click', async () => {
   await navigator.clipboard.writeText($('text').textContent);
