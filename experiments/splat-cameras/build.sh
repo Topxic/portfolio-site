@@ -7,3 +7,4 @@ rm -rf dist
 cp -r page dist
 mkdir dist/colmap
 cp -r node_modules/colmap-wasm/{dist,wasm,LICENSE,THIRD_PARTY_NOTICES.md} dist/colmap/
+cp -r dist/colmap dist/make/splat.make/colmap
