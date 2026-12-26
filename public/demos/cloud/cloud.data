@@ -1,9 +1,9 @@
 [
     {
         "default": [
-            -5.214,
-            2.9553,
-            0.699845
+            -5.6,
+            3.0,
+            0.35
         ],
         "max": "n/a",
         "min": "n/a",
@@ -16,7 +16,7 @@
         "default": [
             0.0,
             0.0,
-            0.0
+            0.3
         ],
         "max": "n/a",
         "min": "n/a",
@@ -59,7 +59,7 @@
         "type": "float"
     },
     {
-        "default": 0.4,
+        "default": 0.25,
         "max": 1.0,
         "min": 0.0,
         "name": "border",
@@ -68,7 +68,7 @@
         "type": "float"
     },
     {
-        "default": 0.6,
+        "default": 0.3,
         "max": 1.0,
         "min": -1.0,
         "name": "henyeyGreen_G",
@@ -86,7 +86,7 @@
         "type": "float"
     },
     {
-        "default": 100.0,
+        "default": 70.0,
         "max": 200.0,
         "min": 1.0,
         "name": "raymarchMaxDist",
@@ -155,7 +155,7 @@
     }
 ][
     {
-        "default": 0.1,
+        "default": 0.5,
         "max": 2.0,
         "min": 0.0,
         "name": "ambientIntensity",
@@ -165,8 +165,8 @@
     },
     {
         "default": [
-            0.490196,
-            0.582619,
+            0.62,
+            0.76,
             1.0
         ],
         "max": 1.0,
@@ -177,8 +177,8 @@
         "type": "vec3"
     },
     {
-        "default": 50.0,
-        "max": 50.0,
+        "default": 350.0,
+        "max": 1000.0,
         "min": 0.0,
         "name": "pointLightIntensity",
         "label": "Lamp",
@@ -187,9 +187,9 @@
     },
     {
         "default": [
-            1.0,
-            0.764706,
-            0.0
+            0.54,
+            0.32,
+            1.0
         ],
         "max": 1.0,
         "min": 0.0,
@@ -221,8 +221,8 @@
         "type": "bool"
     },
     {
-        "default": 5.0,
-        "max": 5.0,
+        "default": 4.5,
+        "max": 60.0,
         "min": 0.0,
         "name": "directionalLightIntensity",
         "label": "Sun",
@@ -231,9 +231,9 @@
     },
     {
         "default": [
-            0.808824,
-            0.910035,
-            1.0
+            1.0,
+            0.95,
+            0.87
         ],
         "max": 1.0,
         "min": 0.0,
@@ -243,7 +243,7 @@
         "type": "vec3"
     },
     {
-        "default": 1.711,
+        "default": 110.0,
         "max": 360.0,
         "min": 0.0,
         "name": "directionalLightAzimuth",
@@ -252,7 +252,7 @@
         "type": "float"
     },
     {
-        "default": 10.684,
+        "default": 32.0,
         "max": 90.0,
         "min": -90.0,
         "name": "directionalLightPitch",
@@ -321,7 +321,7 @@
     }
 ][
     {
-        "default": 4,
+        "default": 6,
         "max": 10.0,
         "min": 1.0,
         "name": "resolution",
@@ -442,6 +442,44 @@
         "renderScale": 1.0
     }
 }
+[
+    {
+        "default": 34,
+        "max": 40.0,
+        "min": 1.0,
+        "name": "cloudCount",
+        "label": "Clouds",
+        "role": "default",
+        "type": "int"
+    },
+    {
+        "default": 1.0,
+        "max": 1.4,
+        "min": 0.5,
+        "name": "cloudSize",
+        "label": "Size",
+        "role": "default",
+        "type": "float"
+    },
+    {
+        "default": 1.0,
+        "max": 1.5,
+        "min": 0.0,
+        "name": "thicknessVariation",
+        "label": "Thick and thin",
+        "role": "default",
+        "type": "float"
+    },
+    {
+        "default": 5,
+        "max": 1000.0,
+        "min": 1.0,
+        "name": "arrangement",
+        "label": "Arrangement",
+        "role": "default",
+        "type": "int"
+    }
+]
 [
   {
     "binding": 0,
@@ -1077,6 +1115,9 @@ layout(std140) uniform plr_ub_1
     float aspect;
     vec3 cameraUp;
     uint frameCounter;
+    float skyPeriod;
+    float skyBottom;
+    float skyTop;
 } _126;
 
 uniform highp sampler3D plr_tex_3_5;
@@ -1191,11 +1232,26 @@ void main()
         "name": "frameCounter",
         "offset": 44,
         "size": 4
+      },
+      {
+        "name": "skyPeriod",
+        "offset": 48,
+        "size": 4
+      },
+      {
+        "name": "skyBottom",
+        "offset": 52,
+        "size": 4
+      },
+      {
+        "name": "skyTop",
+        "offset": 56,
+        "size": 4
       }
     ],
     "name": "FrameBlock",
     "set": 0,
-    "size": 48,
+    "size": 60,
     "uniform": true
   },
   {
@@ -1352,16 +1408,16 @@ void main()
     "uniform": true
   }
 ]#    ª                 GLSL.std.450                     main    h   ó                ¬   
- GL_GOOGLE_cpp_style_line_directive    GL_GOOGLE_include_directive      main         sampleFBM(vf3;u1;        pos      offset       sampleWorley(vf3;u1;         pos      offset       uvw      scaledOffset      7   fbmTex    ;   noiseSampler      F   uvw   J   scaledOffset      \   worleyTex     e   pos   h   tc    k   PreviewBlock      k       mode      k      tiles     k      slice     k      pad   m         {   worley    |   FrameBlock    |       cameraEye     |      cameraFovDeg      |      cameraCenter      |      aspect    |      cameraUp      |      frameCounter      ~         Ä   param     Ç   param     á   fbm   à   param     ä   param     ó   fragColor     µ   CloudParams   µ       absorption    µ      border    µ      henyeyGreen_G     µ      henyeyGreen_K     µ      raymarchMaxDist   µ      raymarchMaxSteps      µ      volumeStepSize    µ      volumeStepGrowth     	 µ      volumeEarlyExitAlpha      µ   	   showFBM   µ   
+ GL_GOOGLE_cpp_style_line_directive    GL_GOOGLE_include_directive      main         sampleFBM(vf3;u1;        pos      offset       sampleWorley(vf3;u1;         pos      offset       uvw      scaledOffset      7   fbmTex    ;   noiseSampler      F   uvw   J   scaledOffset      \   worleyTex     e   pos   h   tc    k   PreviewBlock      k       mode      k      tiles     k      slice     k      pad   m         {   worley    |   FrameBlock    |       cameraEye     |      cameraFovDeg      |      cameraCenter      |      aspect    |      cameraUp      |      frameCounter      |      skyPeriod     |      skyBottom     |      skyTop    ~         Ä   param     Ç   param     á   fbm   à   param     ä   param     ó   fragColor     µ   CloudParams   µ       absorption    µ      border    µ      henyeyGreen_G     µ      henyeyGreen_K     µ      raymarchMaxDist   µ      raymarchMaxSteps      µ      volumeStepSize    µ      volumeStepGrowth     	 µ      volumeEarlyExitAlpha      µ   	   showFBM   µ   
    showWorley    ∑         ∏   LightParams   ∏       ambientIntensity      ∏      ambientColor      ∏      pointLightIntensity   ∏      pointLightColor   ∏      pointLightPosition    ∏      pointLightAnimate    
  ∏      directionalLightIntensity    	 ∏      directionalLightColor    	 ∏      directionalLightAzimuth  	 ∏   	   directionalLightPitch     ∏   
-   lightMaxSteps     ∏      lightStepSize     ∏      lightStepGrowth   ∏      lightEarlyExitAlpha   ∏      exposure      ∏      gamma     ∫       G  7   !      G  7   "       G  ;   !      G  ;   "       G  \   !      G  \   "       G  h          G  k      H  k       #       H  k      #      H  k      #      H  k      #      G  m   !      G  m   "       G  |      H  |       #       H  |      #      H  |      #      H  |      #      H  |      #       H  |      #   ,   G  ~   !      G  ~   "       G  ó          G  µ      H  µ       #       H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #       H  µ   	   #   $   H  µ   
+   lightMaxSteps     ∏      lightStepSize     ∏      lightStepGrowth   ∏      lightEarlyExitAlpha   ∏      exposure      ∏      gamma     ∫       G  7   !      G  7   "       G  ;   !      G  ;   "       G  \   !      G  \   "       G  h          G  k      H  k       #       H  k      #      H  k      #      H  k      #      G  m   !      G  m   "       G  |      H  |       #       H  |      #      H  |      #      H  |      #      H  |      #       H  |      #   ,   H  |      #   0   H  |      #   4   H  |      #   8   G  ~   !      G  ~   "       G  ó          G  µ      H  µ       #       H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #      H  µ      #       H  µ   	   #   $   H  µ   
    #   (   G  ∑   !       G  ∑   "       G  ∏      H  ∏       #       H  ∏      #      H  ∏      #      H  ∏      #       H  ∏      #   0   H  ∏      #   <   H  ∏      #   @   H  ∏      #   P   H  ∏      #   \   H  ∏   	   #   `   H  ∏   
    #   d   H  ∏      #   h   H  ∏      #   l   H  ∏      #   p   H  ∏      #   t   H  ∏      #   x   G  ∫   !      G  ∫   "            !                                          	              
       	   !           
    +           ?            +        
 ◊£<+        è¬u=+             ,     !             +     &   è¬ı=+     '   
-◊£Ω,     (   &       '   +  	   *      +     -      @ 	 5                               6       5   ;  6   7         9      :       9   ;  :   ;         =   5     @         +  	   B       ;  6   \         f            g      f   ;  g   h        j            k   j               l      k   ;  l   m      +  j   n         o         +  j   u        |                  	      }      |   ;  }   ~      +  j            É      	   +  j   é          è      j     í      ñ      @   ;  ñ   ó      +     ö     Ä?  µ                  j            	   	      ∂      µ   ;  ∂   ∑        ∏                  	               j                     π      ∏   ;  π   ∫      6               ¯     ;     e      ;     {      ;     Ä      ;  
+◊£Ω,     (   &       '   +  	   *      +     -      @ 	 5                               6       5   ;  6   7         9      :       9   ;  :   ;         =   5     @         +  	   B       ;  6   \         f            g      f   ;  g   h        j            k   j               l      k   ;  l   m      +  j   n         o         +  j   u        |                  	               }      |   ;  }   ~      +  j            É      	   +  j   é          è      j     í      ñ      @   ;  ñ   ó      +     ö     Ä?  µ                  j            	   	      ∂      µ   ;  ∂   ∑        ∏                  	               j                     π      ∏   ;  π   ∫      6               ¯     ;     e      ;     {      ;     Ä      ;  
    Ç      ;     á      ;     à      ;  
    ä      =  f   i   h   A  o   p   m   n   =     q   p   é  f   r   i   q   P  f   s         É  f   t   r   s   A  o   v   m   u   =     w   v   Q     x   t       Q     y   t      P     z   x   y   w   >  e   z   =     Å   e   >  Ä   Å   A  É   Ñ   ~      =  	   Ö   Ñ   >  Ç   Ö   9     Ü      Ä   Ç   >  {   Ü   =     â   e   >  à   â   A  É   ã   ~      =  	   å   ã   >  ä   å   9     ç      à   ä   >  á   ç   A  è   ê   m   é   =  j   ë   ê   ™  í   ì   ë   é   ˜  ï       ˙  ì   î   ü   ¯  î   =     ò   {   P     ô   ò   ò   ò   Q     õ   ô       Q     ú   ô      Q     ù   ô      P  @   û   õ   ú   ù   ö   >  ó   û   ˘  ï   ¯  ü   A  è   †   m   é   =  j   °   †   ™  í   ¢   °   n   ˜  §       ˙  ¢   £   ´   ¯  £   =     •   á   P     ¶   •   •   •   Q     ß   ¶       Q     ®   ¶      Q     ©   ¶      P  @   ™   ß   ®   ©   ö   >  ó   ™   ˘  §   ¯  ´   =     ¨   {   =     ≠   á   Å     Æ   ¨   ≠   Ö     Ø      Æ   P     ∞   Ø   Ø   Ø   Q     ±   ∞       Q     ≤   ∞      Q     ≥   ∞      P  @   ¥   ±   ≤   ≥   ö   >  ó   ¥   ˘  §   ¯  §   ˘  ï   ¯  ï   ˝  8  6               7        7  
       ¯     ;           ;           =           P                 Å              >        =  	         p           Ö              >        =     "      é     #   !   "   =     $      Å     %   $   #   >     %   =     )      A     +      *   =     ,   +   Ö     .   ,   -        /         .   Ö     0   /      Å     1   )   0   é     2   (   1   =     3      Å     4   3   2   >     4   =  5   8   7   =  9   <   ;   V  =   >   8   <   =     ?      X  @   A   >   ?          Q     C   A       ˛  C   8  6               7        7  
@@ -1379,6 +1435,9 @@ struct FrameBlock {
     aspect: f32,
     cameraUp: vec3<f32>,
     frameCounter: u32,
+    skyPeriod: f32,
+    skyBottom: f32,
+    skyTop: f32,
 }
 
 struct CloudParams {
@@ -3821,7 +3880,7 @@ layout(std140) uniform plr_ub_0
     float volumeEarlyExitAlpha;
     uint showFBM;
     uint showWorley;
-} _260;
+} _243;
 
 layout(std140) uniform plr_ub_1
 {
@@ -3831,7 +3890,10 @@ layout(std140) uniform plr_ub_1
     float aspect;
     vec3 cameraUp;
     uint frameCounter;
-} _276;
+    float skyPeriod;
+    float skyBottom;
+    float skyTop;
+} _259;
 
 layout(std140) uniform plr_ub_2
 {
@@ -3851,8 +3913,9 @@ layout(std140) uniform plr_ub_2
     float lightEarlyExitAlpha;
     float exposure;
     float gamma;
-} _397;
+} _451;
 
+uniform highp sampler3D plr_tex_7_5;
 uniform highp sampler3D plr_tex_3_5;
 uniform highp sampler3D plr_tex_4_5;
 
@@ -3877,21 +3940,21 @@ uint hash(uint a, uint b, uint c)
 vec3 spawnRay(vec2 tc)
 {
     vec2 uv = (tc * 2.0) - vec2(1.0);
-    uv.x *= _276.aspect;
-    vec3 forward = normalize(_276.cameraCenter - _276.cameraEye);
-    vec3 left = normalize(cross(forward, _276.cameraUp));
+    uv.x *= _259.aspect;
+    vec3 forward = normalize(_259.cameraCenter - _259.cameraEye);
+    vec3 left = normalize(cross(forward, _259.cameraUp));
     vec3 up = -cross(left, forward);
-    float halfTan = tan(radians(_276.cameraFovDeg) * 0.5);
+    float halfTan = tan(radians(_259.cameraFovDeg) * 0.5);
     return normalize((forward + (left * (uv.x * halfTan))) + (up * (uv.y * halfTan)));
 }
 
 vec3 currentLightPosition()
 {
-    if (_397.pointLightAnimate == 0u)
+    if (_451.pointLightAnimate == 0u)
     {
-        return _397.pointLightPosition;
+        return _451.pointLightPosition;
     }
-    float s = 0.00999999977648258209228515625 * float(_276.frameCounter);
+    float s = 0.00999999977648258209228515625 * float(_259.frameCounter);
     return vec3(3.0, 3.0, 1.0) * vec3(sin(s), sin(2.0 * s), cos(s));
 }
 
@@ -3926,19 +3989,23 @@ float toFloat(uint h)
     return float(h >> 8u) * 5.9604644775390625e-08;
 }
 
-float sdEllipsoid(vec3 p, vec3 r)
+vec2 map(vec3 p)
 {
-    float k0 = length(p / r);
-    float k1 = length(p / (r * r));
-    return (k0 * (k0 - 1.0)) / k1;
-}
-
-float map(vec3 p)
-{
-    vec3 param = p;
-    vec3 param_1 = vec3(5.0, 5.0, 1.0);
-    float d = sdEllipsoid(param, param_1);
-    return d;
+    float z = clamp(p.z, _259.skyBottom, _259.skyTop);
+    float halfTexel = 0.5 / float(textureSize(plr_tex_7_5, 0).z);
+    vec3 uvw = vec3(p.xy / vec2(_259.skyPeriod), clamp((z - _259.skyBottom) / (_259.skyTop - _259.skyBottom), halfTexel, 1.0 - halfTexel));
+    vec2 cloud = textureLod(plr_tex_7_5, uvw, 0.0).xy;
+    float toLayer = abs(p.z - z);
+    float _431;
+    if (toLayer > 0.0)
+    {
+        _431 = max(cloud.x, toLayer) + 0.2199999988079071044921875;
+    }
+    else
+    {
+        _431 = cloud.x;
+    }
+    return vec2(_431, cloud.y);
 }
 
 float sampleWorley(vec3 pos, uint offset)
@@ -3966,36 +4033,35 @@ float remap(float v, float lo0, float hi0, float lo1, float hi1)
 
 float sampleDensity(vec3 p, float sdfDist)
 {
-    vec3 param = p * 2.0;
-    uint param_1 = _276.frameCounter;
-    float edgeNoise = sampleWorley(param, param_1);
-    float d = (-sdfDist) + (sdfDist * (edgeNoise - 0.5));
-    float fadeout = smoothstep(0.0, _260.border, d);
+    vec3 param = p * 0.60000002384185791015625;
+    uint param_1 = _259.frameCounter;
+    float d = (-sdfDist) + (0.439999997615814208984375 * (sampleWorley(param, param_1) - 0.5));
+    float fadeout = smoothstep(0.0, _243.border, d);
     if (fadeout <= 0.0)
     {
         return 0.0;
     }
     float _noise;
-    if (_260.showWorley != 0u)
+    if (_243.showWorley != 0u)
     {
         vec3 param_2 = p;
-        uint param_3 = _276.frameCounter;
+        uint param_3 = _259.frameCounter;
         _noise = sampleWorley(param_2, param_3);
     }
     else
     {
-        if (_260.showFBM != 0u)
+        if (_243.showFBM != 0u)
         {
             vec3 param_4 = p;
-            uint param_5 = _276.frameCounter;
+            uint param_5 = _259.frameCounter;
             _noise = sampleFBM(param_4, param_5);
         }
         else
         {
             vec3 param_6 = p;
-            uint param_7 = _276.frameCounter;
+            uint param_7 = _259.frameCounter;
             vec3 param_8 = p;
-            uint param_9 = _276.frameCounter;
+            uint param_9 = _259.frameCounter;
             _noise = 0.5 * (sampleWorley(param_6, param_7) + sampleFBM(param_8, param_9));
         }
     }
@@ -4007,55 +4073,57 @@ float sampleDensity(vec3 p, float sdfDist)
     return max(remap(param_10, param_11, param_12, param_13, param_14), 0.0);
 }
 
-float marchStep(vec3 ro, vec3 rd, inout float t, float volStep, out float segLen)
+float marchStep(vec3 ro, vec3 rd, inout float t, float volStep, inout float segLen)
 {
     vec3 p = ro + (rd * t);
     vec3 param = p;
-    float dist = map(param);
+    vec2 cloud = map(param);
+    float dist = cloud.x - 0.2199999988079071044921875;
     if (dist < 0.001000000047497451305389404296875)
     {
         segLen = volStep;
         t += volStep;
         vec3 param_1 = p;
-        float param_2 = dist;
-        return sampleDensity(param_1, param_2);
+        float param_2 = cloud.x;
+        return cloud.y * sampleDensity(param_1, param_2);
     }
-    segLen = dist;
-    t += dist;
+    segLen = max(dist, 0.5 * volStep);
+    t += segLen;
     return 0.0;
 }
 
 float beersLaw(float dist)
 {
-    return exp((-dist) * _260.absorption);
+    return exp((-dist) * _243.absorption);
 }
 
 float lightTransmittance(vec3 p, vec3 L, float maxDist, float jitter)
 {
     float t = 0.0;
-    float stepSize = _397.lightStepSize * (0.75 + (0.5 * jitter));
+    float stepSize = _451.lightStepSize * (0.75 + (0.5 * jitter));
     float opticalDepth = 0.0;
     float param_4;
-    for (int j = 0; (j < _397.lightMaxSteps) && (t < maxDist); j++)
+    for (int j = 0; (j < _451.lightMaxSteps) && (t < maxDist); j++)
     {
         vec3 param = p;
         vec3 param_1 = L;
         float param_2 = t;
         float param_3 = min(stepSize, maxDist - t);
-        float _595 = marchStep(param, param_1, param_2, param_3, param_4);
+        float _658 = marchStep(param, param_1, param_2, param_3, param_4);
         t = param_2;
         float segLen = param_4;
-        float density = _595;
+        float density = _658;
         opticalDepth += (density * segLen);
         float param_5 = opticalDepth;
-        if (beersLaw(param_5) < _397.lightEarlyExitAlpha)
+        if (beersLaw(param_5) < _451.lightEarlyExitAlpha)
         {
             break;
         }
-        stepSize *= _397.lightStepGrowth;
+        stepSize *= _451.lightStepGrowth;
     }
     float param_6 = opticalDepth;
-    return beersLaw(param_6);
+    float param_7 = 0.25 * opticalDepth;
+    return max(beersLaw(param_6), 0.4000000059604644775390625 * beersLaw(param_7));
 }
 
 float henyeyGreenstein(float theta, float g)
@@ -4068,16 +4136,20 @@ float phaseFunction(vec3 rayDir, vec3 L)
 {
     float theta = acos(clamp(dot(rayDir, L), -1.0, 1.0));
     float param = theta;
-    float param_1 = _260.henyeyGreen_G;
+    float param_1 = _243.henyeyGreen_G;
     float param_2 = theta;
-    float param_3 = -_260.henyeyGreen_G;
-    return mix(henyeyGreenstein(param, param_1), henyeyGreenstein(param_2, param_3), _260.henyeyGreen_K);
+    float param_3 = -_243.henyeyGreen_G;
+    return mix(henyeyGreenstein(param, param_1), henyeyGreenstein(param_2, param_3), _243.henyeyGreen_K);
 }
 
 vec3 inScatteredLight(vec3 p, vec3 rayDir, vec3 lightPos, uint seed)
 {
     vec3 toLight = lightPos - p;
     float lightDist = max(length(toLight), 9.9999997473787516355514526367188e-05);
+    if (lightDist > 12.0)
+    {
+        return vec3(0.0);
+    }
     vec3 L = toLight / vec3(lightDist);
     uint param = seed;
     uint param_1 = 1u;
@@ -4091,19 +4163,20 @@ vec3 inScatteredLight(vec3 p, vec3 rayDir, vec3 lightPos, uint seed)
     vec3 param_8 = L;
     float phase = phaseFunction(param_7, param_8);
     float falloffDist = max(lightDist, 0.100000001490116119384765625);
-    return (((_397.pointLightColor * _397.pointLightIntensity) * shadow) * phase) / vec3(falloffDist * falloffDist);
+    float fade = 1.0 - smoothstep(6.0, 12.0, lightDist);
+    return (((_451.pointLightColor * (_451.pointLightIntensity * fade)) * shadow) * phase) / vec3(falloffDist * falloffDist);
 }
 
 vec3 directionalLightDir()
 {
-    float azimuth = radians(_397.directionalLightAzimuth);
-    float pitch = radians(_397.directionalLightPitch);
+    float azimuth = radians(_451.directionalLightAzimuth);
+    float pitch = radians(_451.directionalLightPitch);
     return vec3(cos(pitch) * cos(azimuth), cos(pitch) * sin(azimuth), sin(pitch));
 }
 
 vec3 inScatteredDirectionalLight(vec3 p, vec3 rayDir, uint seed)
 {
-    if (_397.directionalLightIntensity <= 0.0)
+    if (_451.directionalLightIntensity <= 0.0)
     {
         return vec3(0.0);
     }
@@ -4119,66 +4192,90 @@ vec3 inScatteredDirectionalLight(vec3 p, vec3 rayDir, uint seed)
     vec3 param_7 = rayDir;
     vec3 param_8 = L;
     float phase = phaseFunction(param_7, param_8);
-    return ((_397.directionalLightColor * _397.directionalLightIntensity) * shadow) * phase;
+    return ((_451.directionalLightColor * _451.directionalLightIntensity) * shadow) * phase;
+}
+
+vec3 lampSurface()
+{
+    return mix(_451.pointLightColor, vec3(1.0), vec3(0.75 * (1.0 - exp((-_451.pointLightIntensity) / 60.0))));
 }
 
 vec3 background(vec3 dir)
 {
-    float pitch = atan(dir.z, length(dir.xy));
-    return mix(vec3(0.02745098061859607696533203125, 0.16470588743686676025390625, 0.784313738346099853515625), vec3(0.117647059261798858642578125, 0.588235318660736083984375, 0.988235294818878173828125), vec3(smoothstep(0.20000000298023223876953125, 0.0, pitch)));
+    float height = max(dir.z, 0.0);
+    vec3 sky = mix(vec3(0.690196096897125244140625, 0.815686285495758056640625, 0.925490200519561767578125), vec3(0.109803922474384307861328125, 0.3294117748737335205078125, 0.658823549747467041015625), vec3(1.0 - exp((-4.0) * height)));
+    sky = mix(sky, vec3(0.3764705955982208251953125, 0.556862771511077880859375, 0.768627464771270751953125), vec3(1.0 - exp((-2.5) * max(-dir.z, 0.0))));
+    float toSun = max(dot(dir, directionalLightDir()), 0.0);
+    float glow = (0.25 * pow(toSun, 8.0)) + (0.5 * pow(toSun, 256.0));
+    return mix(sky, _451.directionalLightColor, vec3(glow * min(_451.directionalLightIntensity / 10.0, 1.0)));
 }
 
 vec3 toneMapper(vec3 color)
 {
-    vec3 mapped = vec3(1.0) - exp((-color) * _397.exposure);
-    mapped = pow(mapped, vec3(1.0 / _397.gamma));
+    vec3 mapped = vec3(1.0) - exp((-color) * _451.exposure);
+    mapped = pow(mapped, vec3(1.0 / _451.gamma));
     return mapped;
+}
+
+vec3 lampGlow(vec3 rayDir, vec3 lightPos)
+{
+    vec3 toLamp = lightPos - _259.cameraEye;
+    float along = dot(toLamp, rayDir);
+    if (along <= 0.0)
+    {
+        return vec3(0.0);
+    }
+    float miss = max(length(toLamp - (rayDir * along)) / 0.100000001490116119384765625, 1.0);
+    return (_451.pointLightColor * (1.0 - exp((-_451.pointLightIntensity) / 150.0))) / vec3(pow(miss, 1.5));
 }
 
 void main()
 {
     uint param = uint(gl_FragCoord.x);
     uint param_1 = uint(gl_FragCoord.y);
-    uint param_2 = _276.frameCounter;
+    uint param_2 = _259.frameCounter;
     uint seed = hash(param, param_1, param_2);
     vec2 param_3 = plr_v0;
     vec3 rayDir = spawnRay(param_3);
     float t = 0.0;
     float transmittance = 1.0;
     vec3 cloudColor = vec3(0.0);
-    vec3 ambient = _397.ambientColor * _397.ambientIntensity;
+    vec3 ambient = _451.ambientColor * _451.ambientIntensity;
     vec3 lightPos = currentLightPosition();
-    vec3 param_4 = _276.cameraEye;
+    vec3 param_4 = _259.cameraEye;
     vec3 param_5 = rayDir;
     vec3 param_6 = lightPos;
     float param_7 = 0.100000001490116119384765625;
     float tLight = intersectSphere(param_4, param_5, param_6, param_7);
     bool lightHit = tLight >= 0.0;
-    float _909;
+    float _1084;
     if (lightHit)
     {
-        _909 = min(tLight, _260.raymarchMaxDist);
+        _1084 = min(tLight, _243.raymarchMaxDist);
     }
     else
     {
-        _909 = _260.raymarchMaxDist;
+        _1084 = _243.raymarchMaxDist;
     }
-    float tMax = _909;
-    float volumeStep = _260.volumeStepSize;
+    float tMax = _1084;
+    float volumeStep = _243.volumeStepSize;
+    float cloudDistance = 0.0;
+    float lampDist = length(lightPos - _259.cameraEye);
+    float lampVisibility = 1.0;
     float param_15;
-    for (int i = 0; i < _260.raymarchMaxSteps; i++)
+    for (int i = 0; i < _243.raymarchMaxSteps; i++)
     {
-        bool _935 = t > tMax;
-        bool _943;
-        if (!_935)
+        bool _1118 = t > tMax;
+        bool _1126;
+        if (!_1118)
         {
-            _943 = transmittance < _260.volumeEarlyExitAlpha;
+            _1126 = transmittance < _243.volumeEarlyExitAlpha;
         }
         else
         {
-            _943 = _935;
+            _1126 = _1118;
         }
-        if (_943)
+        if (_1126)
         {
             break;
         }
@@ -4186,21 +4283,25 @@ void main()
         uint param_9 = uint(i);
         uint stepSeed = hash(param_8, param_9);
         uint param_10 = stepSeed;
-        float stepSize = volumeStep * (0.75 + (0.5 * toFloat(param_10)));
-        vec3 rayPos = _276.cameraEye + (rayDir * t);
-        vec3 param_11 = _276.cameraEye;
+        float stepSize = (volumeStep * max(1.0, t / 6.0)) * (0.75 + (0.5 * toFloat(param_10)));
+        vec3 rayPos = _259.cameraEye + (rayDir * t);
+        vec3 param_11 = _259.cameraEye;
         vec3 param_12 = rayDir;
         float param_13 = t;
         float param_14 = stepSize;
-        float _981 = marchStep(param_11, param_12, param_13, param_14, param_15);
+        float _1168 = marchStep(param_11, param_12, param_13, param_14, param_15);
         t = param_13;
         float segLen = param_15;
-        float density = _981;
+        float density = _1168;
         if (density <= 0.0)
         {
+            if (segLen > (2.0 * stepSize))
+            {
+                volumeStep = _243.volumeStepSize;
+            }
             continue;
         }
-        volumeStep *= _260.volumeStepGrowth;
+        volumeStep *= _243.volumeStepGrowth;
         float param_16 = density * segLen;
         float stepTransmittance = beersLaw(param_16);
         vec3 param_17 = rayPos;
@@ -4210,27 +4311,40 @@ void main()
         vec3 param_21 = rayPos;
         vec3 param_22 = rayDir;
         uint param_23 = stepSeed;
-        vec3 light = (inScatteredLight(param_17, param_18, param_19, param_20) + inScatteredDirectionalLight(param_21, param_22, param_23)) + ambient;
+        vec3 light = (inScatteredLight(param_17, param_18, param_19, param_20) + inScatteredDirectionalLight(param_21, param_22, param_23)) + (ambient * mix(0.449999988079071044921875, 1.0, smoothstep(_259.skyBottom, 1.5, rayPos.z)));
         cloudColor += (light * (transmittance * (1.0 - stepTransmittance)));
+        cloudDistance += ((transmittance * (1.0 - stepTransmittance)) * t);
         transmittance *= stepTransmittance;
+        if (t < lampDist)
+        {
+            lampVisibility = transmittance;
+        }
     }
     float alpha = 1.0 - transmittance;
-    vec3 _1037;
+    vec3 _1254;
     if (lightHit)
     {
-        _1037 = _397.pointLightColor;
+        _1254 = lampSurface();
     }
     else
     {
         vec3 param_24 = rayDir;
-        _1037 = background(param_24);
+        _1254 = background(param_24);
     }
-    vec3 behind = _1037;
+    vec3 behind = _1254;
     vec3 color = behind * transmittance;
     if (alpha > 0.0)
     {
+        float haze = 1.0 - exp(-pow((cloudDistance / alpha) / 26.0, 2.0));
         vec3 param_25 = cloudColor / vec3(alpha);
-        color += (toneMapper(param_25) * alpha);
+        vec3 param_26 = rayDir;
+        color += (mix(toneMapper(param_25), background(param_26), vec3(haze)) * alpha);
+    }
+    if (!lightHit)
+    {
+        vec3 param_27 = rayDir;
+        vec3 param_28 = lightPos;
+        color += ((lampGlow(param_27, param_28) * lampVisibility) * (vec3(1.0) - color));
     }
     fragColor = vec4(color, 1.0);
 }
@@ -4332,11 +4446,26 @@ void main()
         "name": "frameCounter",
         "offset": 44,
         "size": 4
+      },
+      {
+        "name": "skyPeriod",
+        "offset": 48,
+        "size": 4
+      },
+      {
+        "name": "skyBottom",
+        "offset": 52,
+        "size": 4
+      },
+      {
+        "name": "skyTop",
+        "offset": 56,
+        "size": 4
       }
     ],
     "name": "FrameBlock",
     "set": 0,
-    "size": 48,
+    "size": 60,
     "uniform": true
   },
   {
@@ -4428,33 +4557,76 @@ void main()
     "size": 124,
     "uniform": true
   }
-]#    0                GLSL.std.450                     main    ^  n  *               ¬   
- GL_GOOGLE_cpp_style_line_directive    GL_GOOGLE_include_directive      main         sdEllipsoid(vf3;vf3;      
-   p        r        sampleFBM(vf3;u1;        pos      offset       sampleWorley(vf3;u1;         pos      offset       henyeyGreenstein(f1;f1;      theta        g     !   beersLaw(f1;          dist      '   spawnRay(vf2;     &   tc    +   pcg(u1;   *   v     0   hash(u1;u1;   .   a     /   b     6   hash(u1;u1;u1;    3   a     4   b     5   c     :   toFloat(u1;   9   h     >   map(vf3;      =   p     A   currentLightPosition(     I   remap(f1;f1;f1;f1;f1;     D   v     E   lo0   F   hi0   G   lo1   H   hi1   N   sampleDensity(vf3;f1;     L   p     M   sdfDist  	 V   marchStep(vf3;vf3;f1;f1;f1;   Q   ro    R   rd    S   t     T   volStep   U   segLen    ]   lightTransmittance(vf3;vf3;f1;f1;     Y   p     Z   L     [   maxDist   \   jitter    a   phaseFunction(vf3;vf3;    _   rayDir    `   L     h   inScatteredLight(vf3;vf3;vf3;u1;      d   p     e   rayDir    f   lightPos      g   seed      j   directionalLightDir(      p   inScatteredDirectionalLight(vf3;vf3;u1;   m   p     n   rayDir    o   seed      t   background(vf3;   s   dir  
- {   intersectSphere(vf3;vf3;vf3;f1;   w   ro    x   rd    y   center    z   radius    ~   toneMapper(vf3;   }   color     Ä   k0    Ö   k1    ï   uvw   ö   scaledOffset      ∑   fbmTex    ª   noiseSampler      ∆   uvw       scaledOffset      ‹   worleyTex     Â   denom       CloudParams         absorption         border         henyeyGreen_G          henyeyGreen_K          raymarchMaxDist        raymarchMaxSteps           volumeStepSize         volumeStepGrowth     	      volumeEarlyExitAlpha        	   showFBM     
-   showWorley              uv      FrameBlock          cameraEye          cameraFovDeg           cameraCenter           aspect         cameraUp           frameCounter                forward   %  left      ,  up    1  halfTan   J  state     P  word      d  param     h  param     n  param     r  param     u  param     Å  d     Ñ  param     Ü  param     ã  LightParams   ã      ambientIntensity      ã     ambientColor      ã     pointLightIntensity   ã     pointLightColor   ã     pointLightPosition    ã     pointLightAnimate    
- ã     directionalLightIntensity    	 ã     directionalLightColor    	 ã     directionalLightAzimuth  	 ã  	   directionalLightPitch     ã  
-   lightMaxSteps     ã     lightStepSize     ã     lightStepGrowth   ã     lightEarlyExitAlpha   ã     exposure      ã     gamma     ç        ô  s     ª  edgeNoise     æ  param     ø  param     √  d     À  fadeout   €  noise     ‹  param     ﬁ  param     È  param     Î  param       param     Ú  param     ˆ  param     ¯  param        param       param       param       param       param     
-  p       dist        param       param       param     )  t     *  stepSize      3  opticalDepth      5  j     D  density   J  segLen    K  param     M  param     O  param     Q  param     R  param     [  param     l  param     q  theta     x  param     z  param     Å  param     É  param     ä  toLight   é  lightDist     ì  L     ò  shadow    ô  param     õ  param     ù  param     ü  param     °  param     £  param     •  param     ß  phase     ®  param     ™  param     ≠  falloffDist   ¡  azimuth   ∆  pitch     ·  L     „  shadow    Ê  param     Ë  param     Í  param     Ï  param     Ó  param       param     Ò  param     Û  phase     Ù  param     ˆ  param       pitch       oc      b     #  c     +  h     8  t     H  mapped    \  seed      ^  gl_FragCoord      h  param     i  param     j  param     l  rayDir    n  tc    o  param     r  t     s  transmittance     t  cloudColor    u  ambient   {  lightPos      }  tLight    ~  param     Å  param     É  param     Ö  param     à  lightHit      ã  tMax      ò  volumeStep    õ  i     ≥  stepSeed      ∂  param     ∏  param     ∫  stepSize      º  param     ¬  rayPos    …  density      segLen    À  param     Œ  param     –  param     “  param     ‘  param     ·  stepTransmittance     Â  param     Á  light     Ë  param     Í  param     Ï  param     Ó  param     Ò  param     Û  param     ı  param       alpha       behind      param       color     $  param     *  fragColor   G  ∑   !      G  ∑   "       G  ª   !      G  ª   "       G  ‹   !      G  ‹   "       G       H        #       H       #      H       #      H       #      H       #      H       #      H       #      H       #      H       #       H    	   #   $   H    
-   #   (   G    !       G    "       G       H        #       H       #      H       #      H       #      H       #       H       #   ,   G    !      G    "       G  ã     H  ã      #       H  ã     #      H  ã     #      H  ã     #       H  ã     #   0   H  ã     #   <   H  ã     #   @   H  ã     #   P   H  ã     #   \   H  ã  	   #   `   H  ã  
-   #   d   H  ã     #   h   H  ã     #   l   H  ã     #   p   H  ã     #   t   H  ã     #   x   G  ç  !      G  ç  "       G  ^        G  n         G  *              !                                        !  	                                     !                          !              !             #            $      #   !  %      $   !  )         !  -            !  2               !  8         !  <         !  @      !  C                     !  K            !  P                     !  X                  !  c                  !  l               !  r         !  v                  +     é     Ä?+     ó      ?+     õ   
-◊£<+     ü   è¬u=+     †       ,     °   ü   †   õ   +     ¶   è¬ı=+     ß   
-◊£Ω,     ®   ¶   †   ß   +     ™      +     ≠      @ 	 µ                               ∂       µ   ;  ∂   ∑         π      ∫       π   ;  ∫   ª         Ω   µ     ¿         +     ¬       ;  ∂   ‹       +     ˙   –IA                                                         ;         +                                                     ;         +         +                    +    '     +    2     +     L  µwí,+     N  KV¨+     S     +     U     +     Z  ŸÚé+     ]     +     z     +     }    Ä3+     Ç    †@,     É  Ç  Ç  é     ã                                                    å     ã  ;  å  ç     +    é        è          í  +     ö  
-◊#<+     ü    @@,     †  ü  ü  é   +    ’  
-   +    „  	   +       oÉ:+    +     +     .    @?   4          <       +    ^     +    e     +     u    Äø+     ë  ∑—8+     Ø  ÕÃÃ=+    ¬     +    Ÿ     ,     ﬂ  †   †   †   +     ‰     A+     Â     +    ˚     +       ·‡‡<+       ©®(>+       …»H?,             +       Ò=+       óñ?+       ˝¸|?,             +       ÕÃL>,     I  é   é   é   +    L     +    S        ]     ¿   ;  ]  ^        _           m     #   ;  m  n        á     í     )     ¿   ;  )  *     6               ¯     ;     \     ;     h     ;     i     ;     j     ;     l     ;  $   o     ;     r     ;     s     ;     t     ;     u     ;     {     ;     }     ;     ~     ;     Å     ;     É     ;     Ö     ;  á  à     ;     ã     ;     ç     ;     ò     ;  4  õ     ;     ≥     ;     ∂     ;     ∏     ;     ∫     ;     º     ;     ¬     ;     …     ;           ;     À     ;     Œ     ;     –     ;     “     ;     ‘     ;     ·     ;     Â     ;     Á     ;     Ë     ;     Í     ;     Ï     ;     Ó     ;     Ò     ;     Û     ;     ı     ;          ;          ;          ;          ;          ;     $     A  _  `  ^  ¬   =     a  `  m     b  a  A  _  c  ^  ™   =     d  c  m     e  d  A  è  f    é  =     g  f  >  h  b  >  i  e  >  j  g  9     k  6   h  i  j  >  \  k  =  #   p  n  >  o  p  9     q  '   o  >  l  q  >  r  †   >  s  é   >  t  ﬂ  A    v  ç    =     w  v  A    x  ç  2  =     y  x  é     z  y  w  >  u  z  9     |  A   >  {  |  A          =     Ä    >  ~  Ä  =     Ç  l  >  Å  Ç  =     Ñ  {  >  É  Ñ  >  Ö  Ø  9     Ü  {   ~  Å  É  Ö  >  }  Ü  =     â  }  æ  í  ä  â  †   >  à  ä  =  í  å  à  ˜  è      ˙  å  é  î  ¯  é  =     ê  }  A    ë    '  =     í  ë       ì     %   ê  í  >  ç  ì  ˘  è  ¯  î  A    ï    '  =     ñ  ï  >  ç  ñ  ˘  è  ¯  è  =     ó  ç  >  ã  ó  A    ô    Ÿ  =     ö  ô  >  ò  ö  >  õ    ˘  ú  ¯  ú  ˆ  û  ü      ˘  †  ¯  †  =    °  õ  A  <  ¢    é  =    £  ¢  ±  í  §  °  £  ˙  §  ù  û  ¯  ù  =     •  r  =     ¶  ã  ∫  í  ß  •  ¶  ®  í  ®  ß  ˜  ™      ˙  ®  ©  ™  ¯  ©  =     ´  s  A    ¨    ¬  =     ≠  ¨  ∏  í  Æ  ´  ≠  ˘  ™  ¯  ™  ı  í  Ø  ß  ù  Æ  ©  ˜  ±      ˙  Ø  ∞  ±  ¯  ∞  ˘  û  ¯  ±  =    ¥  õ  |     µ  ¥  =     ∑  \  >  ∂  ∑  >  ∏  µ  9     π  0   ∂  ∏  >  ≥  π  =     ª  ò  =     Ω  ≥  >  º  Ω  9     æ  :   º  Ö     ø  ó   æ  Å     ¿  .  ø  Ö     ¡  ª  ¿  >  ∫  ¡  A    √      =     ƒ  √  =     ≈  l  =     ∆  r  é     «  ≈  ∆  Å     »  ƒ  «  >  ¬  »  A    Ã      =     Õ  Ã  >  À  Õ  =     œ  l  >  Œ  œ  =     —  r  >  –  —  =     ”  ∫  >  “  ”  9 	    ’  V   À  Œ  –  “  ‘  =     ÷  –  >  r  ÷  =     ◊  ‘  >     ◊  >  …  ’  =     ÿ  …  º  í  Ÿ  ÿ  †   ˜  €      ˙  Ÿ  ⁄  €  ¯  ⁄  ˘  ü  ¯  €  A    ›    ˚  =     ﬁ  ›  =     ﬂ  ò  Ö     ‡  ﬂ  ﬁ  >  ò  ‡  =     ‚  …  =     „     Ö     ‰  ‚  „  >  Â  ‰  9     Ê  !   Â  >  ·  Ê  =     È  ¬  >  Ë  È  =     Î  l  >  Í  Î  =     Ì  {  >  Ï  Ì  =     Ô  ≥  >  Ó  Ô  9       h   Ë  Í  Ï  Ó  =     Ú  ¬  >  Ò  Ú  =     Ù  l  >  Û  Ù  =     ˆ  ≥  >  ı  ˆ  9     ˜  p   Ò  Û  ı  Å     ¯    ˜  =     ˘  u  Å     ˙  ¯  ˘  >  Á  ˙  =     ˚  s  =     ¸  ·  É     ˝  é   ¸  Ö     ˛  ˚  ˝  =     ˇ  Á  é        ˇ  ˛  =       t  Å            >  t    =       ·  =       s  Ö           >  s    ˘  ü  ¯  ü  =      õ  Ä        2  >  õ    ˘  ú  ¯  û  =     	  s  É     
-  é   	  >    
-  =  í    à  ˜        ˙        ¯    A      ç    =         >      ˘    ¯    =       l  >      9       t     >      ˘    ¯    =         >      =       s  =         é           >      =         ∫  í      †   ˜        ˙        ¯    =         =        t  =     !    P     "  !  !  !  à     #     "  >  $  #  9     %  ~   $  é     &  %    =     '    Å     (  '  &  >    (  ˘    ¯    =     +    Q     ,  +      Q     -  +     Q     .  +     P  ¿   /  ,  -  .  é   >  *  /  ˝  8  6            	   7     
-   7        ¯     ;     Ä      ;     Ö      =     Å   
-   =     Ç      à     É   Å   Ç        Ñ      B   É   >  Ä   Ñ   =     Ü   
-   =     á      =     à      Ö     â   á   à   à     ä   Ü   â        ã      B   ä   >  Ö   ã   =     å   Ä   =     ç   Ä   É     è   ç   é   Ö     ê   å   è   =     ë   Ö   à     í   ê   ë   ˛  í   8  6               7        7        ¯     ;     ï      ;     ö      =     ñ      P     ò   ó   ó   ó   Å     ô   ñ   ò   >  ï   ô   =     ú      p     ù   ú   Ö     û   õ   ù   >  ö   û   =     ¢   ö   é     £   °   ¢   =     §   ï   Å     •   §   £   >  ï   •   =     ©   ö   A     ´      ™   =     ¨   ´   Ö     Æ   ¨   ≠        Ø         Æ   Ö     ∞   Ø   ó   Å     ±   ©   ∞   é     ≤   ®   ±   =     ≥   ï   Å     ¥   ≥   ≤   >  ï   ¥   =  µ   ∏   ∑   =  π   º   ª   V  Ω   æ   ∏   º   =     ø   ï   X  ¿   ¡   æ   ø      †   Q     √   ¡       ˛  √   8  6               7        7        ¯     ;     ∆      ;            =     «      P     »   ó   ó   ó   Å     …   «   »   >  ∆   …   =     À      p     Ã   À   Ö     Õ   õ   Ã   >      Õ   =     Œ       é     œ   °   Œ   =     –   ∆   Å     —   –   œ   >  ∆   —   =     “       A     ”      ™   =     ‘   ”   Ö     ’   ‘   ≠        ÷         ’   Ö     ◊   ÷   ó   Å     ÿ   “   ◊   é     Ÿ   ®   ÿ   =     ⁄   ∆   Å     €   ⁄   Ÿ   >  ∆   €   =  µ   ›   ‹   =  π   ﬁ   ª   V  Ω   ﬂ   ›   ﬁ   =     ‡   ∆   X  ¿   ·   ﬂ   ‡      †   Q     ‚   ·       ˛  ‚   8  6               7        7        ¯     ;     Â      =     Ê      =     Á      Ö     Ë   Ê   Á   Å     È   é   Ë   =     Í      Ö     Î   ≠   Í   =     Ï           Ì         Ï   Ö     Ó   Î   Ì   É     Ô   È   Ó   >  Â   Ô   =           =     Ò      Ö     Ú      Ò   É     Û   é   Ú   =     Ù   Â   =     ı   Â   Ö     ˆ   Ù   ı   =     ˜   Â   Ö     ¯   ˆ   ˜        ˘         ¯   Ö     ˚   ˘   ˙   à     ¸   Û   ˚   ˛  ¸   8  6     !          7         ¯  "   =     ˇ               ˇ   A          =         Ö     	            
-        	  ˛  
-  8  6     '       %   7  $   &   ¯  (   ;  $        ;          ;     %     ;     ,     ;     1     =  #     &   é  #       ≠   P  #     é   é   É  #         >      A          =         A         ¬   =         Ö           A         ¬   >      A          =          A    !      =     "  !  É     #     "       $     E   #  >    $  =     &    A    (    '  =     )  (       *     D   &  )       +     E   *  >  %  +  =     -  %  =     .         /     D   -  .       0  /  >  ,  0  A    3    2  =     4  3       5        4  Ö     6  5  ó        7        6  >  1  7  =     8    A     9    ¬   =     :  9  =     ;  1  Ö     <  :  ;  =     =  %  é     >  =  <  Å     ?  8  >  A     @    ™   =     A  @  =     B  1  Ö     C  A  B  =     D  ,  é     E  D  C  Å     F  ?  E       G     E   F  ˛  G  8  6     +       )   7     *   ¯  ,   ;     J     ;     P     =     K  *   Ñ     M  K  L  Ä     O  M  N  >  J  O  =     Q  J  =     R  J  ¬     T  R  S  Ä     V  T  U  ¬     W  Q  V  =     X  J  ∆     Y  W  X  Ñ     [  Y  Z  >  P  [  =     \  P  ¬     ^  \  ]  =     _  P  ∆     `  ^  _  ˛  `  8  6     0       -   7     .   7     /   ¯  1   ;     d     ;     h     =     c  .   =     e  /   >  d  e  9     f  +   d  ∆     g  c  f  >  h  g  9     i  +   h  ˛  i  8  6     6       2   7     3   7     4   7     5   ¯  7   ;     n     ;     r     ;     u     =     l  3   =     m  4   =     o  5   >  n  o  9     p  +   n  ∆     q  m  p  >  r  q  9     s  +   r  ∆     t  l  s  >  u  t  9     v  +   u  ˛  v  8  6     :       8   7     9   ¯  ;   =     y  9   ¬     {  y  z  p     |  {  Ö     ~  |  }  ˛  ~  8  6     >       <   7     =   ¯  ?   ;     Å     ;     Ñ     ;     Ü     =     Ö  =   >  Ñ  Ö  >  Ü  É  9     á     Ñ  Ü  >  Å  á  =     à  Å  ˛  à  8  6     A       @   ¯  B   ;     ô     A  è  ê  ç  é  =     ë  ê  ™  í  ì  ë  ¬   ˜  ï      ˙  ì  î  ï  ¯  î  A    ñ  ç  '  =     ó  ñ  ˛  ó  ¯  ï  A  è  õ    é  =     ú  õ  p     ù  ú  Ö     û  ö  ù  >  ô  û  =     °  ô       ¢        °  =     £  ô  Ö     §  ≠   £       •        §  =     ¶  ô       ß        ¶  P     ®  ¢  •  ß  Ö     ©  †  ®  ˛  ©  8  6     I       C   7     D   7     E   7     F   7     G   7     H   ¯  J   =     ¨  G   =     ≠  D   =     Æ  E   É     Ø  ≠  Æ  =     ∞  H   =     ±  G   É     ≤  ∞  ±  Ö     ≥  Ø  ≤  =     ¥  F   =     µ  E   É     ∂  ¥  µ  à     ∑  ≥  ∂  Å     ∏  ¨  ∑  ˛  ∏  8  6     N       K   7     L   7     M   ¯  O   ;     ª     ;     æ     ;     ø     ;     √     ;     À     ;     €     ;     ‹     ;     ﬁ     ;     È     ;     Î     ;          ;     Ú     ;     ˆ     ;     ¯     ;           ;          ;          ;          ;          =     º  L   é     Ω  º  ≠   >  æ  Ω  A  è  ¿    é  =     ¡  ¿  >  ø  ¡  9     ¬     æ  ø  >  ª  ¬  =     ƒ  M        ≈  ƒ  =     ∆  M   =     «  ª  É     »  «  ó   Ö     …  ∆  »  Å        ≈  …  >  √     A    Ã    2  =     Õ  Ã  =     Œ  √       œ     1   †   Õ  Œ  >  À  œ  =     –  À  º  í  —  –  †   ˜  ”      ˙  —  “  ”  ¯  “  ˛  †   ¯  ”  A  è  ÷    ’  =     ◊  ÷  ´  í  ÿ  ◊  ¬   ˜  ⁄      ˙  ÿ  Ÿ  ‚  ¯  Ÿ  =     ›  L   >  ‹  ›  A  è  ﬂ    é  =     ‡  ﬂ  >  ﬁ  ‡  9     ·     ‹  ﬁ  >  €  ·  ˘  ⁄  ¯  ‚  A  è  ‰    „  =     Â  ‰  ´  í  Ê  Â  ¬   ˜  Ë      ˙  Ê  Á  Ô  ¯  Á  =     Í  L   >  È  Í  A  è  Ï    é  =     Ì  Ï  >  Î  Ì  9     Ó     È  Î  >  €  Ó  ˘  Ë  ¯  Ô  =     Ò  L   >    Ò  A  è  Û    é  =     Ù  Û  >  Ú  Ù  9     ı       Ú  =     ˜  L   >  ˆ  ˜  A  è  ˘    é  =     ˙  ˘  >  ¯  ˙  9     ˚     ˆ  ¯  Å     ¸  ı  ˚  Ö     ˝  ó   ¸  >  €  ˝  ˘  Ë  ¯  Ë  ˘  ⁄  ¯  ⁄  =     ˛  À  É     ˇ  é   ˛  =       €  >       >    ˇ  >    é   >    †   >    é   9 	      I                        (     †   ˛    8  6     V       P   7     Q   7     R   7     S   7     T   7     U   ¯  W   ;     
-     ;          ;          ;          ;          =       Q   =       R   =       S   é           Å           >  
-    =       
-  >      9       >     >      =         ∏  í        ˜        ˙        ¯    =       T   >  U     =       T   =       S   Å           >  S     =       
-  >      =          >       9     !  N       ˛  !  ¯    =     #    >  U   #  =     $    =     %  S   Å     &  %  $  >  S   &  ˛  †   8  6     ]       X   7     Y   7     Z   7     [   7     \   ¯  ^   ;     )     ;     *     ;     3     ;  4  5     ;     D     ;     J     ;     K     ;     M     ;     O     ;     Q     ;     R     ;     [     ;     l     >  )  †   A    ,  ç  +  =     -  ,  =     /  \   Ö     0  ó   /  Å     1  .  0  Ö     2  -  1  >  *  2  >  3  †   >  5    ˘  6  ¯  6  ˆ  8  9      ˘  :  ¯  :  =    ;  5  A  <  =  ç  ’  =    >  =  ±  í  ?  ;  >  =     @  )  =     A  [   ∏  í  B  @  A  ß  í  C  ?  B  ˙  C  7  8  ¯  7  =     E  *  =     F  [   =     G  )  É     H  F  G       I     %   E  H  =     L  Y   >  K  L  =     N  Z   >  M  N  =     P  )  >  O  P  >  Q  I  9 	    S  V   K  M  O  Q  R  =     T  O  >  )  T  =     U  R  >  J  U  >  D  S  =     V  D  =     W  J  Ö     X  V  W  =     Y  3  Å     Z  Y  X  >  3  Z  =     \  3  >  [  \  9     ]  !   [  A    _  ç  ^  =     `  _  ∏  í  a  ]  `  ˜  c      ˙  a  b  c  ¯  b  ˘  8  ¯  c  A    f  ç  e  =     g  f  =     h  *  Ö     i  h  g  >  *  i  ˘  9  ¯  9  =    j  5  Ä    k  j  2  >  5  k  ˘  6  ¯  8  =     m  3  >  l  m  9     n  !   l  ˛  n  8  6     a       	   7     _   7     `   ¯  b   ;     q     ;     x     ;     z     ;     Å     ;     É     =     r  _   =     s  `   î     t  r  s       v     +   t  u  é        w        v  >  q  w  =     y  q  >  x  y  A    {      =     |  {  >  z  |  9     }     x  z  A    ~      =       ~       Ä    =     Ç  q  >  Å  Ç  >  É  Ä  9     Ñ     Å  É  A    Ö      =     Ü  Ö       á     .   }  Ñ  Ü  ˛  á  8  6     h       c   7     d   7     e   7     f   7     g   ¯  i   ;     ä     ;     é     ;     ì     ;     ò     ;     ô     ;     õ     ;     ù     ;     ü     ;     °     ;     £     ;     •     ;     ß     ;     ®     ;     ™     ;     ≠     =     ã  f   =     å  d   É     ç  ã  å  >  ä  ç  =     è  ä       ê     B   è       í     (   ê  ë  >  é  í  =     î  ä  =     ï  é  P     ñ  ï  ï  ï  à     ó  î  ñ  >  ì  ó  =     ö  g   >  ô  ö  >  õ  ™   9     ú  0   ô  õ  >  ù  ú  9     û  :   ù  =     †  d   >  ü  †  =     ¢  ì  >  °  ¢  =     §  é  >  £  §  >  •  û  9     ¶  ]   ü  °  £  •  >  ò  ¶  =     ©  e   >  ®  ©  =     ´  ì  >  ™  ´  9     ¨  a   ®  ™  >  ß  ¨  =     Æ  é       ∞     (   Æ  Ø  >  ≠  ∞  A    ±  ç    =     ≤  ±  A    ≥  ç    =     ¥  ≥  é     µ  ¥  ≤  =     ∂  ò  é     ∑  µ  ∂  =     ∏  ß  é     π  ∑  ∏  =     ∫  ≠  =     ª  ≠  Ö     º  ∫  ª  P     Ω  º  º  º  à     æ  π  Ω  ˛  æ  8  6     j       @   ¯  k   ;     ¡     ;     ∆     A    √  ç  ¬  =     ƒ  √       ≈        ƒ  >  ¡  ≈  A    «  ç  „  =     »  «       …        »  >  ∆  …  =        ∆       À           =     Ã  ¡       Õ        Ã  Ö     Œ  À  Õ  =     œ  ∆       –        œ  =     —  ¡       “        —  Ö     ”  –  “  =     ‘  ∆       ’        ‘  P     ÷  Œ  ”  ’  ˛  ÷  8  6     p       l   7     m   7     n   7     o   ¯  q   ;     ·     ;     „     ;     Ê     ;     Ë     ;     Í     ;     Ï     ;     Ó     ;          ;     Ò     ;     Û     ;     Ù     ;     ˆ     A    ⁄  ç  Ÿ  =     €  ⁄  º  í  ‹  €  †   ˜  ﬁ      ˙  ‹  ›  ﬁ  ¯  ›  ˛  ﬂ  ¯  ﬁ  9     ‚  j   >  ·  ‚  =     Á  o   >  Ê  Á  >  Ë  Â  9     È  0   Ê  Ë  >  Í  È  9     Î  :   Í  =     Ì  m   >  Ï  Ì  =     Ô  ·  >  Ó  Ô  >    ‰  >  Ò  Î  9     Ú  ]   Ï  Ó    Ò  >  „  Ú  =     ı  n   >  Ù  ı  =     ˜  ·  >  ˆ  ˜  9     ¯  a   Ù  ˆ  >  Û  ¯  A    ˘  ç  Ÿ  =     ˙  ˘  A    ¸  ç  ˚  =     ˝  ¸  é     ˛  ˝  ˙  =     ˇ  „  é        ˛  ˇ  =       Û  é            ˛    8  6     t       r   7     s   ¯  u   ;          A       s   Â  =         =       s   O  #   	                  
-     B   	                 
-  >      =                   1     †     P                       .         ˛    8  6     {       v   7     w   7     x   7     y   7     z   ¯  |   ;          ;          ;     #     ;     +     ;     8     =       w   =       y   É           >      =          =     !  x   î     "     !  >    "  =     $    =     %    î     &  $  %  =     '  z   =     (  z   Ö     )  '  (  É     *  &  )  >  #  *  =     ,    =     -    Ö     .  ,  -  =     /  #  É     0  .  /  >  +  0  =     1  +  ∏  í  2  1  †   ˜  4      ˙  2  3  4  ¯  3  ˛  u  ¯  4  =     6  +       7        6  >  +  7  =     9         :  9  =     ;  +  É     <  :  ;  >  8  <  =     =  8  ∏  í  >  =  †   ˜  @      ˙  >  ?  @  ¯  ?  =     A         B  A  =     C  +  Å     D  B  C  >  8  D  ˘  @  ¯  @  =     E  8  ˛  E  8  6     ~       r   7     }   ¯     ;     H     =     J  }        K  J  A    M  ç  L  =     N  M  é     O  K  N       P        O  É     Q  I  P  >  H  Q  =     R  H  A    T  ç  S  =     U  T  à     V  é   U  P     W  V  V  V       X        R  W  >  H  X  =     Y  H  ˛  Y  8  struct CloudParams {
+]#    )             2        GLSL.std.450                     main        #               ¬   
+ GL_GOOGLE_cpp_style_line_directive    GL_GOOGLE_include_directive      main         sampleFBM(vf3;u1;        pos      offset       sampleWorley(vf3;u1;         pos      offset       henyeyGreenstein(f1;f1;      theta        g        beersLaw(f1;         dist      "   spawnRay(vf2;     !   tc    &   pcg(u1;   %   v     +   hash(u1;u1;   )   a     *   b     1   hash(u1;u1;u1;    .   a     /   b     0   c     5   toFloat(u1;   4   h     9   map(vf3;      8   p     <   currentLightPosition(     D   remap(f1;f1;f1;f1;f1;     ?   v     @   lo0   A   hi0   B   lo1   C   hi1   I   sampleDensity(vf3;f1;     G   p     H   sdfDist  	 Q   marchStep(vf3;vf3;f1;f1;f1;   L   ro    M   rd    N   t     O   volStep   P   segLen    X   lightTransmittance(vf3;vf3;f1;f1;     T   p     U   L     V   maxDist   W   jitter    ]   phaseFunction(vf3;vf3;    [   rayDir    \   L     d   inScatteredLight(vf3;vf3;vf3;u1;      `   p     a   rayDir    b   lightPos      c   seed      f   lampSurface(      k   lampGlow(vf3;vf3;     i   rayDir    j   lightPos      m   directionalLightDir(      s   inScatteredDirectionalLight(vf3;vf3;u1;   p   p     q   rayDir    r   seed      w   background(vf3;   v   dir  
+ ~   intersectSphere(vf3;vf3;vf3;f1;   z   ro    {   rd    |   center    }   radius    Å   toneMapper(vf3;   Ä   color     É   uvw   à   scaledOffset      •   fbmTex    ©   noiseSampler      ¥   uvw   ∏   scaledOffset          worleyTex     ”   denom     Ò   CloudParams   Ò       absorption    Ò      border    Ò      henyeyGreen_G     Ò      henyeyGreen_K     Ò      raymarchMaxDist   Ò      raymarchMaxSteps      Ò      volumeStepSize    Ò      volumeStepGrowth     	 Ò      volumeEarlyExitAlpha      Ò   	   showFBM   Ò   
+   showWorley    Û         ¸   uv      FrameBlock          cameraEye          cameraFovDeg           cameraCenter           aspect         cameraUp           frameCounter           skyPeriod          skyBottom          skyTop              forward     left        up       halfTan   9  state     ?  word      S  param     W  param     ]  param     a  param     d  param     p  z     {  halfTexel     |  skyTex    Ü  uvw   ü  cloud     ¶  toLayer   ¡  LightParams   ¡      ambientIntensity      ¡     ambientColor      ¡     pointLightIntensity   ¡     pointLightColor   ¡     pointLightPosition    ¡     pointLightAnimate    
+ ¡     directionalLightIntensity    	 ¡     directionalLightColor    	 ¡     directionalLightAzimuth  	 ¡  	   directionalLightPitch     ¡  
+   lightMaxSteps     ¡     lightStepSize     ¡     lightStepGrowth   ¡     lightEarlyExitAlpha   ¡     exposure      ¡     gamma     √        Œ  s       d     ˜  param     ¯  param     ˇ  fadeout     noise       param       param       param       param     $  param     &  param     *  param     ,  param     4  param     6  param     7  param     8  param     9  param     >  p     D  cloud     E  param     H  dist      W  param     Y  param     h  t     i  stepSize      r  opticalDepth      t  j     É  density   â  segLen    ä  param     å  param     é  param     ê  param     ë  param     ö  param     ´  param     ≤  param     ∏  theta     ø  param     ¡  param     »  param        param     —  toLight   ’  lightDist     ·  L     Ê  shadow    Á  param     È  param     Î  param     Ì  param     Ô  param     Ò  param     Û  param     ı  phase     ˆ  param     ¯  param     ˚  falloffDist   ˇ  fade      %  toLamp    *  along     3  miss      M  azimuth   Q  pitch     j  L     l  shadow    n  param     p  param     r  param     t  param     v  param     x  param     y  param     {  phase     |  param     ~  param     å  height    ê  sky   Ø  toSun     ¥  glow      À  oc    œ  b     ”  c     €  h     Ë  t     ¯  mapped      seed        gl_FragCoord        param       param       param       rayDir      tc      param     !  t     "  transmittance     #  cloudColor    $  ambient   *  lightPos      ,  tLight    -  param     0  param     2  param     4  param     7  lightHit      :  tMax      G  volumeStep    J  cloudDistance     K  lampDist      Q  lampVisibility    R  i     j  stepSeed      m  param     o  param     q  stepSize      w  param     }  rayPos    Ñ  density   Ö  segLen    Ü  param     â  param     ã  param     ç  param     è  param     §  stepTransmittance     ®  param     ™  light     ´  param     ≠  param     Ø  param     ±  param     ¥  param     ∂  param     ∏  param     ·  alpha     ‰  behind    Î  param     Ô  color     ˜  haze        param       param       param       param     #  fragColor   G  •   !      G  •   "       G  ©   !      G  ©   "       G      !      G      "       G  Ò      H  Ò       #       H  Ò      #      H  Ò      #      H  Ò      #      H  Ò      #      H  Ò      #      H  Ò      #      H  Ò      #      H  Ò      #       H  Ò   	   #   $   H  Ò   
+   #   (   G  Û   !       G  Û   "       G       H        #       H       #      H       #      H       #      H       #       H       #   ,   H       #   0   H       #   4   H       #   8   G    !      G    "       G  |  !      G  |  "       G  ¡     H  ¡      #       H  ¡     #      H  ¡     #      H  ¡     #       H  ¡     #   0   H  ¡     #   <   H  ¡     #   @   H  ¡     #   P   H  ¡     #   \   H  ¡  	   #   `   H  ¡  
+   #   d   H  ¡     #   h   H  ¡     #   l   H  ¡     #   p   H  ¡     #   t   H  ¡     #   x   G  √  !      G  √  "       G          G           G  #              !                                          	              
+      	   !           
+               !              !                                  !            !  $   	   
+   !  (   	   
+   
+   !  -   	   
+   
+   
+   !  3      
+   !  7         !  ;      !  >                     !  F            !  K                     !  S                  !  Z            !  _               
+   !  h            !  o            
+   !  u         !  y                  +     Ö      ?+     â   
+◊£<+     ç   è¬u=+     é       ,     è   ç   é   â   +     î   è¬ı=+     ï   
+◊£Ω,     ñ   î   é   ï   +  	   ò      +     õ      @ 	 £                               §       £   ;  §   •         ß      ®       ß   ;  ®   ©         ´   £     Æ         +  	   ∞       ;  §           +     ‘     Ä?+     È   –IA              Ò                              	   	      Ú      Ò   ;  Ú   Û      +     Ù          ı                            	                      ;         +          +                     +          +     !     +  	   ;  µwí,+  	   =  KV¨+  	   B     +  	   D     +  	   I  ŸÚé+  	   L     +  	   i     +     l    Ä3+  	   q     +     t     +     w     ;  §   |        Å        +     â       ≠  +     ∂  ÆGa>  ¡                 	                                    ¬     ¡  ;  ¬  √     +     ƒ        ≈     	   +     œ  
+◊#<+     ‘    @@,     ’  ‘  ‘  ‘   +     Û  ÆG·>+     ı  öô?+     	  
+   +       	   +     M  oÉ:+     j     +     m    @?   s           {        +     ù     +     §     +     Æ  ÕÃÃ>+     Ø    Ä>+     º    Äø+     ÿ  ∑—8+     €    @A,     ﬂ  é   é   é   +     ˝  ÕÃÃ=+          ¿@,       ‘   ‘   ‘   +         pB+     A    C+     G    ¿?+     m     A+     ë  ±∞0?+     í  —–P?+     ì  ÌÏl?,     î  ë  í  ì  +     ï  ·‡‡=+     ñ  ©®®>+     ó  ©®(?,     ò  ï  ñ  ó  +     ô    Ä¿+     °  ¡¿¿>+     ¢  èé?+     £  ≈ƒD?,     §  °  ¢  £  +     •     ¿+     ∂     A+     ∫    ÄC+     ˚     +                  Æ   ;                               ;            6     ≠  +     Ω  ffÊ>+     ˚    –A   "     Æ   ;  "  #     6               ¯     ;  
+        ;  
+        ;  
+        ;  
+        ;          ;          ;     !     ;     "     ;     #     ;     $     ;     *     ;     ,     ;     -     ;     0     ;     2     ;     4     ;  6  7     ;     :     ;     <     ;     G     ;     J     ;     K     ;     Q     ;  s  R     ;  
+   j     ;  
+   m     ;  
+   o     ;     q     ;  
+   w     ;     }     ;     Ñ     ;     Ö     ;     Ü     ;     â     ;     ã     ;     ç     ;     è     ;     §     ;     ®     ;     ™     ;     ´     ;     ≠     ;     Ø     ;  
+   ±     ;     ¥     ;     ∂     ;  
+   ∏     ;     ·     ;     ‰     ;     Ê     ;     Î     ;     Ô     ;     ˜     ;          ;          ;          ;          A        ∞   =         m  	       A        ò   =         m  	       A  ≈      ƒ  =  	       >      >      >      9  	     1         >      =         >      9        "     >       >  !  é   >  "  ‘   >  #  ﬂ  A  ı   %  √  Ù   =     &  %  A    '  √  !  =     (  '  é     )  (  &  >  $  )  9     +  <   >  *  +  A    .    Ù   =     /  .  >  -  /  =     1    >  0  1  =     3  *  >  2  3  >  4  ˝  9     5  ~   -  0  2  4  >  ,  5  =     8  ,  æ  ≠  9  8  é   >  7  9  =  ≠  ;  7  ˜  >      ˙  ;  =  C  ¯  =  =     ?  ,  A  ı   @  Û     =     A  @       B     %   ?  A  >  <  B  ˘  >  ¯  C  A  ı   D  Û     =     E  D  >  <  E  ˘  >  ¯  >  =     F  <  >  :  F  A  ı   H  Û   â  =     I  H  >  G  I  >  J  é   =     L  *  A    M    Ù   =     N  M  É     O  L  N       P     B   O  >  K  P  >  Q  ‘   >  R  Ù   ˘  S  ¯  S  ˆ  U  V      ˘  W  ¯  W  =     X  R  A  {  Y  Û   ƒ  =     Z  Y  ±  ≠  [  X  Z  ˙  [  T  U  ¯  T  =     \  !  =     ]  :  ∫  ≠  ^  \  ]  ®  ≠  _  ^  ˜  a      ˙  _  `  a  ¯  `  =     b  "  A  ı   c  Û   w  =     d  c  ∏  ≠  e  b  d  ˘  a  ¯  a  ı  ≠  f  ^  T  e  `  ˜  h      ˙  f  g  h  ¯  g  ˘  U  ¯  h  =     k  R  |  	   l  k  =  	   n    >  m  n  >  o  l  9  	   p  +   m  o  >  j  p  =     r  G  =     s  !  à     t  s          u     (   ‘   t  Ö     v  r  u  =  	   x  j  >  w  x  9     y  5   w  Ö     z  Ö   y  Å     {  m  z  Ö     |  v  {  >  q  |  A    ~    Ù   =       ~  =     Ä    =     Å  !  é     Ç  Ä  Å  Å     É    Ç  >  }  É  A    á    Ù   =     à  á  >  Ü  à  =     ä    >  â  ä  =     å  !  >  ã  å  =     é  q  >  ç  é  9 	    ê  Q   Ü  â  ã  ç  è  =     ë  ã  >  !  ë  =     í  è  >  Ö  í  >  Ñ  ê  =     ì  Ñ  º  ≠  î  ì  é   ˜  ñ      ˙  î  ï  ñ  ¯  ï  =     ó  Ö  =     ò  q  Ö     ô  õ   ò  ∫  ≠  ö  ó  ô  ˜  ú      ˙  ö  õ  ú  ¯  õ  A  ı   ù  Û   â  =     û  ù  >  G  û  ˘  ú  ¯  ú  ˘  V  ¯  ñ  A  ı   †  Û   t  =     °  †  =     ¢  G  Ö     £  ¢  °  >  G  £  =     •  Ñ  =     ¶  Ö  Ö     ß  •  ¶  >  ®  ß  9     ©     ®  >  §  ©  =     ¨  }  >  ´  ¨  =     Æ    >  ≠  Æ  =     ∞  *  >  Ø  ∞  =  	   ≤  j  >  ±  ≤  9     ≥  d   ´  ≠  Ø  ±  =     µ  }  >  ¥  µ  =     ∑    >  ∂  ∑  =  	   π  j  >  ∏  π  9     ∫  s   ¥  ∂  ∏  Å     ª  ≥  ∫  =     º  $  A  ı   æ    t  =     ø  æ  A     ¿  }  q  =     ¡  ¿       ¬     1   ø  G  ¡       √     .   Ω  ‘   ¬  é     ƒ  º  √  Å     ≈  ª  ƒ  >  ™  ≈  =     ∆  "  =     «  §  É     »  ‘   «  Ö     …  ∆  »  =        ™  é     À     …  =     Ã  #  Å     Õ  Ã  À  >  #  Õ  =     Œ  "  =     œ  §  É     –  ‘   œ  Ö     —  Œ  –  =     “  !  Ö     ”  —  “  =     ‘  J  Å     ’  ‘  ”  >  J  ’  =     ÷  §  =     ◊  "  Ö     ÿ  ◊  ÷  >  "  ÿ  =     Ÿ  !  =     ⁄  K  ∏  ≠  €  Ÿ  ⁄  ˜  ›      ˙  €  ‹  ›  ¯  ‹  =     ﬁ  "  >  Q  ﬁ  ˘  ›  ¯  ›  ˘  V  ¯  V  =     ﬂ  R  Ä     ‡  ﬂ  !  >  R  ‡  ˘  S  ¯  U  =     ‚  "  É     „  ‘   ‚  >  ·  „  =  ≠  Â  7  ˜  Ë      ˙  Â  Á  Í  ¯  Á  9     È  f   >  Ê  È  ˘  Ë  ¯  Í  =     Ï    >  Î  Ï  9     Ì  w   Î  >  Ê  Ì  ˘  Ë  ¯  Ë  =     Ó  Ê  >  ‰  Ó  =       "  =     Ò  ‰  é     Ú  Ò    >  Ô  Ú  =     Û  ·  ∫  ≠  Ù  Û  é   ˜  ˆ      ˙  Ù  ı  ˆ  ¯  ı  =     ¯  J  =     ˘  ·  à     ˙  ¯  ˘  à     ¸  ˙  ˚       ˝        ¸  õ        ˛  ˝       ˇ        ˛  É        ‘   ˇ  >  ˜     =       ·  =       #  =       ·  P             à           >      9       Å     =     	    >    	  9     
+  w     =       ˜  P                       .     
+    é           =       Ô  Å           >  Ô    ˘  ˆ  ¯  ˆ  =  ≠    7  ®  ≠      ˜        ˙        ¯    =       Q  =         >      =       *  >      9       k       é           =       Ô  P       ‘   ‘   ‘   É           Ö           =        Ô  Å     !       >  Ô  !  ˘    ¯    =     $  Ô  Q     %  $      Q     &  $     Q     '  $     P  Æ   (  %  &  '  ‘   >  #  (  ˝  8  6               7        7  
+      ¯     ;     É      ;     à      =     Ñ      P     Ü   Ö   Ö   Ö   Å     á   Ñ   Ü   >  É   á   =  	   ä      p     ã   ä   Ö     å   â   ã   >  à   å   =     ê   à   é     ë   è   ê   =     í   É   Å     ì   í   ë   >  É   ì   =     ó   à   A     ô      ò   =     ö   ô   Ö     ú   ö   õ        ù         ú   Ö     û   ù   Ö   Å     ü   ó   û   é     †   ñ   ü   =     °   É   Å     ¢   °   †   >  É   ¢   =  £   ¶   •   =  ß   ™   ©   V  ´   ¨   ¶   ™   =     ≠   É   X  Æ   Ø   ¨   ≠      é   Q     ±   Ø       ˛  ±   8  6               7        7  
+      ¯     ;     ¥      ;     ∏      =     µ      P     ∂   Ö   Ö   Ö   Å     ∑   µ   ∂   >  ¥   ∑   =  	   π      p     ∫   π   Ö     ª   â   ∫   >  ∏   ª   =     º   ∏   é     Ω   è   º   =     æ   ¥   Å     ø   æ   Ω   >  ¥   ø   =     ¿   ∏   A     ¡      ò   =     ¬   ¡   Ö     √   ¬   õ        ƒ         √   Ö     ≈   ƒ   Ö   Å     ∆   ¿   ≈   é     «   ñ   ∆   =     »   ¥   Å     …   »   «   >  ¥   …   =  £   À       =  ß   Ã   ©   V  ´   Õ   À   Ã   =     Œ   ¥   X  Æ   œ   Õ   Œ      é   Q     –   œ       ˛  –   8  6               7        7        ¯     ;     ”      =     ’      =     ÷      Ö     ◊   ’   ÷   Å     ÿ   ‘   ◊   =     Ÿ      Ö     ⁄   õ   Ÿ   =     €           ‹         €   Ö     ›   ⁄   ‹   É     ﬁ   ÿ   ›   >  ”   ﬁ   =     ﬂ      =     ‡      Ö     ·   ﬂ   ‡   É     ‚   ‘   ·   =     „   ”   =     ‰   ”   Ö     Â   „   ‰   =     Ê   ”   Ö     Á   Â   Ê        Ë         Á   Ö     Í   Ë   È   à     Î   ‚   Í   ˛  Î   8  6               7        ¯     =     Ó           Ô   Ó   A  ı   ˆ   Û   Ù   =     ˜   ˆ   Ö     ¯   Ô   ˜        ˘         ¯   ˛  ˘   8  6     "           7     !   ¯  #   ;     ¸      ;          ;          ;          ;           =     ˝   !   é     ˛   ˝   õ   P     ˇ   ‘   ‘   É        ˛   ˇ   >  ¸      A  ı         =         A       ¸   ∞   =         Ö     	      A     
+  ¸   ∞   >  
+  	  A          =         A        Ù   =         É                     E     >      =         A          =                   D                 E     >      =         =                   D                >      A  ı   "    !  =     #  "       $        #  Ö     %  $  Ö        &        %  >     &  =     '    A     (  ¸   ∞   =     )  (  =     *     Ö     +  )  *  =     ,    é     -  ,  +  Å     .  '  -  A     /  ¸   ò   =     0  /  =     1     Ö     2  0  1  =     3    é     4  3  2  Å     5  .  4       6     E   5  ˛  6  8  6  	   &       $   7  
+   %   ¯  '   ;  
+   9     ;  
+   ?     =  	   :  %   Ñ  	   <  :  ;  Ä  	   >  <  =  >  9  >  =  	   @  9  =  	   A  9  ¬  	   C  A  B  Ä  	   E  C  D  ¬  	   F  @  E  =  	   G  9  ∆  	   H  F  G  Ñ  	   J  H  I  >  ?  J  =  	   K  ?  ¬  	   M  K  L  =  	   N  ?  ∆  	   O  M  N  ˛  O  8  6  	   +       (   7  
+   )   7  
+   *   ¯  ,   ;  
+   S     ;  
+   W     =  	   R  )   =  	   T  *   >  S  T  9  	   U  &   S  ∆  	   V  R  U  >  W  V  9  	   X  &   W  ˛  X  8  6  	   1       -   7  
+   .   7  
+   /   7  
+   0   ¯  2   ;  
+   ]     ;  
+   a     ;  
+   d     =  	   [  .   =  	   \  /   =  	   ^  0   >  ]  ^  9  	   _  &   ]  ∆  	   `  \  _  >  a  `  9  	   b  &   a  ∆  	   c  [  b  >  d  c  9  	   e  &   d  ˛  e  8  6     5       3   7  
+   4   ¯  6   =  	   h  4   ¬  	   j  h  i  p     k  j  Ö     m  k  l  ˛  m  8  6     9       7   7     8   ¯  :   ;     p     ;     {     ;     Ü     ;     ü     ;     ¶     ;     Ø     A     r  8   q  =     s  r  A  ı   u    t  =     v  u  A  ı   x    w  =     y  x       z     +   s  v  y  >  p  z  =  £   }  |  =  ß   ~  ©   V  ´     }  ~  d  £   Ä    g  Å  Ç  Ä  Ù   Q     É  Ç     o     Ñ  É  à     Ö  Ö   Ñ  >  {  Ö  =     á  8   O     à  á  á         A  ı   ä    â  =     ã  ä  P     å  ã  ã  à     ç  à  å  =     é  p  A  ı   è    t  =     ê  è  É     ë  é  ê  A  ı   í    w  =     ì  í  A  ı   î    t  =     ï  î  É     ñ  ì  ï  à     ó  ë  ñ  =     ò  {  =     ô  {  É     ö  ‘   ô       õ     +   ó  ò  ö  Q     ú  ç      Q     ù  ç     P     û  ú  ù  õ  >  Ü  û  =  £   †  |  =  ß   °  ©   V  ´   ¢  †  °  =     £  Ü  X  Æ   §  ¢  £     é   O     •  §  §         >  ü  •  A     ß  8   q  =     ®  ß  =     ©  p  É     ™  ®  ©       ´        ™  >  ¶  ´  =     ¨  ¶  ∫  ≠  Æ  ¨  é   ˜  ±      ˙  Æ  ∞  ∏  ¯  ∞  A     ≤  ü  ∞   =     ≥  ≤  =     ¥  ¶       µ     (   ≥  ¥  Å     ∑  µ  ∂  >  Ø  ∑  ˘  ±  ¯  ∏  A     π  ü  ∞   =     ∫  π  >  Ø  ∫  ˘  ±  ¯  ±  =     ª  Ø  A     º  ü  ò   =     Ω  º  P     æ  ª  Ω  ˛  æ  8  6     <       ;   ¯  =   ;     Œ     A  ≈  ∆  √  ƒ  =  	   «  ∆  ™  ≠  »  «  ∞   ˜         ˙  »  …     ¯  …  A    À  √    =     Ã  À  ˛  Ã  ¯     A  ≈  –    ƒ  =  	   —  –  p     “  —  Ö     ”  œ  “  >  Œ  ”  =     ÷  Œ       ◊        ÷  =     ÿ  Œ  Ö     Ÿ  õ   ÿ       ⁄        Ÿ  =     €  Œ       ‹        €  P     ›  ◊  ⁄  ‹  Ö     ﬁ  ’  ›  ˛  ﬁ  8  6     D       >   7     ?   7     @   7     A   7     B   7     C   ¯  E   =     ·  B   =     ‚  ?   =     „  @   É     ‰  ‚  „  =     Â  C   =     Ê  B   É     Á  Â  Ê  Ö     Ë  ‰  Á  =     È  A   =     Í  @   É     Î  È  Í  à     Ï  Ë  Î  Å     Ì  ·  Ï  ˛  Ì  8  6     I       F   7     G   7     H   ¯  J   ;          ;     ˜     ;  
+   ¯     ;     ˇ     ;          ;          ;  
+        ;          ;  
+        ;     $     ;  
+   &     ;     *     ;  
+   ,     ;     4     ;     6     ;     7     ;     8     ;     9     =     Ò  H        Ú  Ò  =     Ù  G   é     ˆ  Ù  ı  >  ˜  ˆ  A  ≈  ˘    ƒ  =  	   ˙  ˘  >  ¯  ˙  9     ˚     ˜  ¯  É     ¸  ˚  Ö   Ö     ˝  Û  ¸  Å     ˛  Ú  ˝  >    ˛  A  ı      Û   !  =          =                   1   é       >  ˇ    =       ˇ  º  ≠      é   ˜        ˙        ¯    ˛  é   ¯    A  ≈  
+  Û   	  =  	     
+  ´  ≠      ∞   ˜        ˙        ¯    =       G   >      A  ≈      ƒ  =  	       >      9              >      ˘    ¯    A  ≈    Û     =  	       ´  ≠      ∞   ˜        ˙      #  ¯    =       G   >      A  ≈       ƒ  =  	   !     >    !  9     "         >    "  ˘    ¯  #  =     %  G   >  $  %  A  ≈  '    ƒ  =  	   (  '  >  &  (  9     )     $  &  =     +  G   >  *  +  A  ≈  -    ƒ  =  	   .  -  >  ,  .  9     /     *  ,  Å     0  )  /  Ö     1  Ö   0  >    1  ˘    ¯    ˘    ¯    =     2  ˇ  É     3  ‘   2  =     5    >  4  5  >  6  3  >  7  ‘   >  8  é   >  9  ‘   9 	    :  D   4  6  7  8  9       ;     (   :  é   ˛  ;  8  6     Q       K   7     L   7     M   7     N   7     O   7     P   ¯  R   ;     >     ;     D     ;     E     ;     H     ;     W     ;     Y     =     ?  L   =     @  M   =     A  N   é     B  @  A  Å     C  ?  B  >  >  C  =     F  >  >  E  F  9     G  9   E  >  D  G  A     I  D  ∞   =     J  I  É     K  J  ∂  >  H  K  =     L  H  ∏  ≠  N  L  M  ˜  P      ˙  N  O  P  ¯  O  =     Q  O   >  P   Q  =     R  O   =     S  N   Å     T  S  R  >  N   T  A     U  D  ò   =     V  U  =     X  >  >  W  X  A     Z  D  ∞   =     [  Z  >  Y  [  9     \  I   W  Y  Ö     ]  V  \  ˛  ]  ¯  P  =     _  H  =     `  O   Ö     a  Ö   `       b     (   _  a  >  P   b  =     c  P   =     d  N   Å     e  d  c  >  N   e  ˛  é   8  6     X       S   7     T   7     U   7     V   7     W   ¯  Y   ;     h     ;     i     ;     r     ;  s  t     ;     É     ;     â     ;     ä     ;     å     ;     é     ;     ê     ;     ë     ;     ö     ;     ´     ;     ≤     >  h  é   A  ı   k  √  j  =     l  k  =     n  W   Ö     o  Ö   n  Å     p  m  o  Ö     q  l  p  >  i  q  >  r  é   >  t  Ù   ˘  u  ¯  u  ˆ  w  x      ˘  y  ¯  y  =     z  t  A  {  |  √  	  =     }  |  ±  ≠  ~  z  }  =       h  =     Ä  V   ∏  ≠  Å    Ä  ß  ≠  Ç  ~  Å  ˙  Ç  v  w  ¯  v  =     Ñ  i  =     Ö  V   =     Ü  h  É     á  Ö  Ü       à     %   Ñ  á  =     ã  T   >  ä  ã  =     ç  U   >  å  ç  =     è  h  >  é  è  >  ê  à  9 	    í  Q   ä  å  é  ê  ë  =     ì  é  >  h  ì  =     î  ë  >  â  î  >  É  í  =     ï  É  =     ñ  â  Ö     ó  ï  ñ  =     ò  r  Å     ô  ò  ó  >  r  ô  =     õ  r  >  ö  õ  9     ú     ö  A  ı   û  √  ù  =     ü  û  ∏  ≠  †  ú  ü  ˜  ¢      ˙  †  °  ¢  ¯  °  ˘  w  ¯  ¢  A  ı   •  √  §  =     ¶  •  =     ß  i  Ö     ®  ß  ¶  >  i  ®  ˘  x  ¯  x  =     ©  t  Ä     ™  ©  !  >  t  ™  ˘  u  ¯  w  =     ¨  r  >  ´  ¨  9     ≠     ´  =     ∞  r  Ö     ±  Ø  ∞  >  ≤  ±  9     ≥     ≤  Ö     ¥  Æ  ≥       µ     (   ≠  ¥  ˛  µ  8  6     ]       Z   7     [   7     \   ¯  ^   ;     ∏     ;     ø     ;     ¡     ;     »     ;           =     π  [   =     ∫  \   î     ª  π  ∫       Ω     +   ª  º  ‘        æ        Ω  >  ∏  æ  =     ¿  ∏  >  ø  ¿  A  ı   ¬  Û     =     √  ¬  >  ¡  √  9     ƒ     ø  ¡  A  ı   ≈  Û     =     ∆  ≈       «  ∆  =     …  ∏  >  »  …  >     «  9     À     »     A  ı   Ã  Û     =     Õ  Ã       Œ     .   ƒ  À  Õ  ˛  Œ  8  6     d       _   7     `   7     a   7     b   7  
+   c   ¯  e   ;     —     ;     ’     ;     ·     ;     Ê     ;  
+   Á     ;  
+   È     ;  
+   Î     ;     Ì     ;     Ô     ;     Ò     ;     Û     ;     ı     ;     ˆ     ;     ¯     ;     ˚     ;     ˇ     =     “  b   =     ”  `   É     ‘  “  ”  >  —  ‘  =     ÷  —       ◊     B   ÷       Ÿ     (   ◊  ÿ  >  ’  Ÿ  =     ⁄  ’  ∫  ≠  ‹  ⁄  €  ˜  ﬁ      ˙  ‹  ›  ﬁ  ¯  ›  ˛  ﬂ  ¯  ﬁ  =     ‚  —  =     „  ’  P     ‰  „  „  „  à     Â  ‚  ‰  >  ·  Â  =  	   Ë  c   >  Á  Ë  >  È  ò   9  	   Í  +   Á  È  >  Î  Í  9     Ï  5   Î  =     Ó  `   >  Ì  Ó  =       ·  >  Ô    =     Ú  ’  >  Ò  Ú  >  Û  Ï  9     Ù  X   Ì  Ô  Ò  Û  >  Ê  Ù  =     ˜  a   >  ˆ  ˜  =     ˘  ·  >  ¯  ˘  9     ˙  ]   ˆ  ¯  >  ı  ˙  =     ¸  ’       ˛     (   ¸  ˝  >  ˚  ˛  =       ’            1      €    É       ‘     >  ˇ    A  ı     √    =         =       ˇ  Ö           A      √    =     	    é     
+  	    =       Ê  é       
+    =       ı  é           =       ˚  =       ˚  Ö           P             à           ˛    8  6     f       ;   ¯  g   A      √    =         A  ı     √    =                  à                          É       ‘     Ö        m    P     !                "     .       !  ˛  "  8  6     k       h   7     i   7     j   ¯  l   ;     %     ;     *     ;     3     =     &  j   A    '    Ù   =     (  '  É     )  &  (  >  %  )  =     +  %  =     ,  i   î     -  +  ,  >  *  -  =     .  *  º  ≠  /  .  é   ˜  1      ˙  /  0  1  ¯  0  ˛  ﬂ  ¯  1  =     4  %  =     5  *  =     6  i   é     7  6  5  É     8  4  7       9     B   8  à     :  9  ˝       ;     (   :  ‘   >  3  ;  A    <  √    =     =  <  A  ı   >  √    =     ?  >       @  ?  à     B  @  A       C        B  É     D  ‘   C  é     E  =  D  =     F  3       H        F  G  P     I  H  H  H  à     J  E  I  ˛  J  8  6     m       ;   ¯  n   ;     M     ;     Q     A  ı   N  √  w  =     O  N       P        O  >  M  P  A  ı   R  √    =     S  R       T        S  >  Q  T  =     U  Q       V        U  =     W  M       X        W  Ö     Y  V  X  =     Z  Q       [        Z  =     \  M       ]        \  Ö     ^  [  ]  =     _  Q       `        _  P     a  Y  ^  `  ˛  a  8  6     s       o   7     p   7     q   7  
+   r   ¯  t   ;     j     ;     l     ;  
+   n     ;  
+   p     ;  
+   r     ;     t     ;     v     ;     x     ;     y     ;     {     ;     |     ;     ~     A  ı   d  √  â  =     e  d  º  ≠  f  e  é   ˜  h      ˙  f  g  h  ¯  g  ˛  ﬂ  ¯  h  9     k  m   >  j  k  =  	   o  r   >  n  o  >  p  q  9  	   q  +   n  p  >  r  q  9     s  5   r  =     u  p   >  t  u  =     w  j  >  v  w  >  x  m  >  y  s  9     z  X   t  v  x  y  >  l  z  =     }  q   >  |  }  =       j  >  ~    9     Ä  ]   |  ~  >  {  Ä  A  ı   Å  √  â  =     Ç  Å  A    É  √  t  =     Ñ  É  é     Ö  Ñ  Ç  =     Ü  l  é     á  Ö  Ü  =     à  {  é     â  á  à  ˛  â  8  6     w       u   7     v   ¯  x   ;     å     ;     ê     ;     Ø     ;     ¥     A     ç  v   q  =     é  ç       è     (   é  é   >  å  è  =     ö  å  Ö     õ  ô  ö       ú        õ  É     ù  ‘   ú  P     û  ù  ù  ù       ü     .   î  ò  û  >  ê  ü  =     †  ê  A     ¶  v   q  =     ß  ¶       ®  ß       ©     (   ®  é   Ö     ™  •  ©       ´        ™  É     ¨  ‘   ´  P     ≠  ¨  ¨  ¨       Æ     .   †  §  ≠  >  ê  Æ  =     ∞  v   9     ±  m   î     ≤  ∞  ±       ≥     (   ≤  é   >  Ø  ≥  =     µ  Ø       ∑        µ  ∂  Ö     ∏  Ø  ∑  =     π  Ø       ª        π  ∫  Ö     º  Ö   ª  Å     Ω  ∏  º  >  ¥  Ω  =     æ  ê  A    ø  √  t  =     ¿  ø  =     ¡  ¥  A  ı   ¬  √  â  =     √  ¬  à     ƒ  √  m       ≈     %   ƒ  ‘   Ö     ∆  ¡  ≈  P     «  ∆  ∆  ∆       »     .   æ  ¿  «  ˛  »  8  6     ~       y   7     z   7     {   7     |   7     }   ¯     ;     À     ;     œ     ;     ”     ;     €     ;     Ë     =     Ã  z   =     Õ  |   É     Œ  Ã  Õ  >  À  Œ  =     –  À  =     —  {   î     “  –  —  >  œ  “  =     ‘  À  =     ’  À  î     ÷  ‘  ’  =     ◊  }   =     ÿ  }   Ö     Ÿ  ◊  ÿ  É     ⁄  ÷  Ÿ  >  ”  ⁄  =     ‹  œ  =     ›  œ  Ö     ﬁ  ‹  ›  =     ﬂ  ”  É     ‡  ﬁ  ﬂ  >  €  ‡  =     ·  €  ∏  ≠  ‚  ·  é   ˜  ‰      ˙  ‚  „  ‰  ¯  „  ˛  º  ¯  ‰  =     Ê  €       Á        Ê  >  €  Á  =     È  œ       Í  È  =     Î  €  É     Ï  Í  Î  >  Ë  Ï  =     Ì  Ë  ∏  ≠  Ó  Ì  é   ˜        ˙  Ó  Ô    ¯  Ô  =     Ò  œ       Ú  Ò  =     Û  €  Å     Ù  Ú  Û  >  Ë  Ù  ˘    ¯    =     ı  Ë  ˛  ı  8  6     Å       u   7     Ä   ¯  Ç   ;     ¯     =     ˘  Ä        ˙  ˘  A  ı   ¸  √  ˚  =     ˝  ¸  é     ˛  ˙  ˝       ˇ        ˛  É          ˇ  >  ¯     =       ¯  A  ı     √    =         à       ‘     P                              >  ¯    =       ¯  ˛    8  struct CloudParams {
     absorption: f32,
     border: f32,
     henyeyGreen_G: f32,
@@ -4475,6 +4647,9 @@ struct FrameBlock {
     aspect: f32,
     cameraUp: vec3<f32>,
     frameCounter: u32,
+    skyPeriod: f32,
+    skyBottom: f32,
+    skyTop: f32,
 }
 
 struct LightParams {
@@ -4506,137 +4681,201 @@ var worleyTex: texture_3d<f32>;
 var<uniform> unnamed: CloudParams;
 @group(0) @binding(1) 
 var<uniform> unnamed_1: FrameBlock;
+@group(0) @binding(7) 
+var skyTex: texture_3d<f32>;
 @group(0) @binding(2) 
 var<uniform> unnamed_2: LightParams;
 var<private> gl_FragCoord_1: vec4<f32>;
 var<private> tc_2: vec2<f32>;
 var<private> fragColor: vec4<f32>;
 
+fn lampGlow_u0028_vf3_u003b_vf3_u003b(rayDir: ptr<function, vec3<f32>>, lightPos: ptr<function, vec3<f32>>) -> vec3<f32> {
+    var toLamp: vec3<f32>;
+    var along: f32;
+    var miss: f32;
+
+    let _e92 = (*lightPos);
+    let _e94 = unnamed_1.cameraEye;
+    toLamp = (_e92 - _e94);
+    let _e96 = toLamp;
+    let _e97 = (*rayDir);
+    along = dot(_e96, _e97);
+    let _e99 = along;
+    if (_e99 <= 0f) {
+        return vec3<f32>(0f, 0f, 0f);
+    }
+    let _e101 = toLamp;
+    let _e102 = along;
+    let _e103 = (*rayDir);
+    miss = max((length((_e101 - (_e103 * _e102))) / 0.1f), 1f);
+    let _e110 = unnamed_2.pointLightColor;
+    let _e112 = unnamed_2.pointLightIntensity;
+    let _e118 = miss;
+    return ((_e110 * (1f - exp((-(_e112) / 150f)))) / vec3(pow(_e118, 1.5f)));
+}
+
 fn toneMapper_u0028_vf3_u003b(color: ptr<function, vec3<f32>>) -> vec3<f32> {
     var mapped: vec3<f32>;
 
-    let _e71 = (*color);
-    let _e74 = unnamed_2.exposure;
-    mapped = (vec3<f32>(1f, 1f, 1f) - exp((-(_e71) * _e74)));
-    let _e78 = mapped;
-    let _e80 = unnamed_2.gamma;
-    mapped = pow(_e78, vec3((1f / _e80)));
-    let _e84 = mapped;
-    return _e84;
+    let _e89 = (*color);
+    let _e92 = unnamed_2.exposure;
+    mapped = (vec3<f32>(1f, 1f, 1f) - exp((-(_e89) * _e92)));
+    let _e96 = mapped;
+    let _e98 = unnamed_2.gamma;
+    mapped = pow(_e96, vec3((1f / _e98)));
+    let _e102 = mapped;
+    return _e102;
+}
+
+fn directionalLightDir_u0028_() -> vec3<f32> {
+    var azimuth: f32;
+    var pitch: f32;
+
+    let _e90 = unnamed_2.directionalLightAzimuth;
+    azimuth = radians(_e90);
+    let _e93 = unnamed_2.directionalLightPitch;
+    pitch = radians(_e93);
+    let _e95 = pitch;
+    let _e97 = azimuth;
+    let _e100 = pitch;
+    let _e102 = azimuth;
+    let _e105 = pitch;
+    return vec3<f32>((cos(_e95) * cos(_e97)), (cos(_e100) * sin(_e102)), sin(_e105));
 }
 
 fn background_u0028_vf3_u003b(dir: ptr<function, vec3<f32>>) -> vec3<f32> {
-    var pitch: f32;
+    var height: f32;
+    var sky: vec3<f32>;
+    var toSun: f32;
+    var glow: f32;
 
-    let _e72 = (*dir)[2u];
-    let _e73 = (*dir);
-    pitch = atan2(_e72, length(_e73.xy));
-    let _e77 = pitch;
-    return mix(vec3<f32>(0.02745098f, 0.16470589f, 0.78431374f), vec3<f32>(0.11764706f, 0.5882353f, 0.9882353f), vec3(smoothstep(0.2f, 0f, _e77)));
+    let _e93 = (*dir)[2u];
+    height = max(_e93, 0f);
+    let _e95 = height;
+    sky = mix(vec3<f32>(0.6901961f, 0.8156863f, 0.9254902f), vec3<f32>(0.10980392f, 0.32941177f, 0.65882355f), vec3((1f - exp((-4f * _e95)))));
+    let _e101 = sky;
+    let _e103 = (*dir)[2u];
+    sky = mix(_e101, vec3<f32>(0.3764706f, 0.5568628f, 0.76862746f), vec3((1f - exp((-2.5f * max(-(_e103), 0f))))));
+    let _e111 = (*dir);
+    let _e112 = directionalLightDir_u0028_();
+    toSun = max(dot(_e111, _e112), 0f);
+    let _e115 = toSun;
+    let _e118 = toSun;
+    glow = ((0.25f * pow(_e115, 8f)) + (0.5f * pow(_e118, 256f)));
+    let _e122 = sky;
+    let _e124 = unnamed_2.directionalLightColor;
+    let _e125 = glow;
+    let _e127 = unnamed_2.directionalLightIntensity;
+    return mix(_e122, _e124, vec3((_e125 * min((_e127 / 10f), 1f))));
+}
+
+fn lampSurface_u0028_() -> vec3<f32> {
+    let _e88 = unnamed_2.pointLightColor;
+    let _e90 = unnamed_2.pointLightIntensity;
+    return mix(_e88, vec3<f32>(1f, 1f, 1f), vec3((0.75f * (1f - exp((-(_e90) / 60f))))));
 }
 
 fn henyeyGreenstein_u0028_f1_u003b_f1_u003b(theta: ptr<function, f32>, g: ptr<function, f32>) -> f32 {
     var denom: f32;
 
-    let _e72 = (*g);
-    let _e73 = (*g);
-    let _e76 = (*g);
-    let _e78 = (*theta);
-    denom = ((1f + (_e72 * _e73)) - ((2f * _e76) * cos(_e78)));
-    let _e82 = (*g);
-    let _e83 = (*g);
-    let _e86 = denom;
-    let _e87 = denom;
-    let _e89 = denom;
-    return ((1f - (_e82 * _e83)) / (sqrt(((_e86 * _e87) * _e89)) * 12.56636f));
+    let _e90 = (*g);
+    let _e91 = (*g);
+    let _e94 = (*g);
+    let _e96 = (*theta);
+    denom = ((1f + (_e90 * _e91)) - ((2f * _e94) * cos(_e96)));
+    let _e100 = (*g);
+    let _e101 = (*g);
+    let _e104 = denom;
+    let _e105 = denom;
+    let _e107 = denom;
+    return ((1f - (_e100 * _e101)) / (sqrt(((_e104 * _e105) * _e107)) * 12.56636f));
 }
 
-fn phaseFunction_u0028_vf3_u003b_vf3_u003b(rayDir: ptr<function, vec3<f32>>, L: ptr<function, vec3<f32>>) -> f32 {
+fn phaseFunction_u0028_vf3_u003b_vf3_u003b(rayDir_1: ptr<function, vec3<f32>>, L: ptr<function, vec3<f32>>) -> f32 {
     var theta_1: f32;
     var param: f32;
     var param_1: f32;
     var param_2: f32;
     var param_3: f32;
 
-    let _e76 = (*rayDir);
-    let _e77 = (*L);
-    theta_1 = acos(clamp(dot(_e76, _e77), -1f, 1f));
-    let _e81 = theta_1;
-    param = _e81;
-    let _e83 = unnamed.henyeyGreen_G;
-    param_1 = _e83;
-    let _e84 = henyeyGreenstein_u0028_f1_u003b_f1_u003b((&param), (&param_1));
-    let _e86 = unnamed.henyeyGreen_G;
-    let _e88 = theta_1;
-    param_2 = _e88;
-    param_3 = -(_e86);
-    let _e89 = henyeyGreenstein_u0028_f1_u003b_f1_u003b((&param_2), (&param_3));
-    let _e91 = unnamed.henyeyGreen_K;
-    return mix(_e84, _e89, _e91);
+    let _e94 = (*rayDir_1);
+    let _e95 = (*L);
+    theta_1 = acos(clamp(dot(_e94, _e95), -1f, 1f));
+    let _e99 = theta_1;
+    param = _e99;
+    let _e101 = unnamed.henyeyGreen_G;
+    param_1 = _e101;
+    let _e102 = henyeyGreenstein_u0028_f1_u003b_f1_u003b((&param), (&param_1));
+    let _e104 = unnamed.henyeyGreen_G;
+    let _e106 = theta_1;
+    param_2 = _e106;
+    param_3 = -(_e104);
+    let _e107 = henyeyGreenstein_u0028_f1_u003b_f1_u003b((&param_2), (&param_3));
+    let _e109 = unnamed.henyeyGreen_K;
+    return mix(_e102, _e107, _e109);
 }
 
 fn beersLaw_u0028_f1_u003b(dist: ptr<function, f32>) -> f32 {
-    let _e70 = (*dist);
-    let _e73 = unnamed.absorption;
-    return exp((-(_e70) * _e73));
+    let _e88 = (*dist);
+    let _e91 = unnamed.absorption;
+    return exp((-(_e88) * _e91));
 }
 
 fn remap_u0028_f1_u003b_f1_u003b_f1_u003b_f1_u003b_f1_u003b(v: ptr<function, f32>, lo0_: ptr<function, f32>, hi0_: ptr<function, f32>, lo1_: ptr<function, f32>, hi1_: ptr<function, f32>) -> f32 {
-    let _e74 = (*lo1_);
-    let _e75 = (*v);
-    let _e76 = (*lo0_);
-    let _e78 = (*hi1_);
-    let _e79 = (*lo1_);
-    let _e82 = (*hi0_);
-    let _e83 = (*lo0_);
-    return (_e74 + (((_e75 - _e76) * (_e78 - _e79)) / (_e82 - _e83)));
+    let _e92 = (*lo1_);
+    let _e93 = (*v);
+    let _e94 = (*lo0_);
+    let _e96 = (*hi1_);
+    let _e97 = (*lo1_);
+    let _e100 = (*hi0_);
+    let _e101 = (*lo0_);
+    return (_e92 + (((_e93 - _e94) * (_e96 - _e97)) / (_e100 - _e101)));
 }
 
 fn sampleFBM_u0028_vf3_u003b_u1_u003b(pos: ptr<function, vec3<f32>>, offset: ptr<function, u32>) -> f32 {
     var uvw: vec3<f32>;
     var scaledOffset: f32;
 
-    let _e73 = (*pos);
-    uvw = (_e73 + vec3(0.5f));
-    let _e76 = (*offset);
-    scaledOffset = (0.02f * f32(_e76));
-    let _e79 = scaledOffset;
-    let _e81 = uvw;
-    uvw = (_e81 + (vec3<f32>(0.06f, 0f, 0.02f) * _e79));
-    let _e83 = scaledOffset;
-    let _e85 = (*pos)[1u];
-    let _e91 = uvw;
-    uvw = (_e91 + (vec3<f32>(0.12f, 0f, -0.08f) * (_e83 + (cos((_e85 * 2f)) * 0.5f))));
-    let _e93 = uvw;
-    let _e94 = textureSampleLevel(fbmTex, noiseSampler, _e93, 0f);
-    return _e94.x;
+    let _e91 = (*pos);
+    uvw = (_e91 + vec3(0.5f));
+    let _e94 = (*offset);
+    scaledOffset = (0.02f * f32(_e94));
+    let _e97 = scaledOffset;
+    let _e99 = uvw;
+    uvw = (_e99 + (vec3<f32>(0.06f, 0f, 0.02f) * _e97));
+    let _e101 = scaledOffset;
+    let _e103 = (*pos)[1u];
+    let _e109 = uvw;
+    uvw = (_e109 + (vec3<f32>(0.12f, 0f, -0.08f) * (_e101 + (cos((_e103 * 2f)) * 0.5f))));
+    let _e111 = uvw;
+    let _e112 = textureSampleLevel(fbmTex, noiseSampler, _e111, 0f);
+    return _e112.x;
 }
 
 fn sampleWorley_u0028_vf3_u003b_u1_u003b(pos_1: ptr<function, vec3<f32>>, offset_1: ptr<function, u32>) -> f32 {
     var uvw_1: vec3<f32>;
     var scaledOffset_1: f32;
 
-    let _e73 = (*pos_1);
-    uvw_1 = (_e73 + vec3(0.5f));
-    let _e76 = (*offset_1);
-    scaledOffset_1 = (0.02f * f32(_e76));
-    let _e79 = scaledOffset_1;
-    let _e81 = uvw_1;
-    uvw_1 = (_e81 + (vec3<f32>(0.06f, 0f, 0.02f) * _e79));
-    let _e83 = scaledOffset_1;
-    let _e85 = (*pos_1)[1u];
-    let _e91 = uvw_1;
-    uvw_1 = (_e91 + (vec3<f32>(0.12f, 0f, -0.08f) * (_e83 + (sin((_e85 * 2f)) * 0.5f))));
-    let _e93 = uvw_1;
-    let _e94 = textureSampleLevel(worleyTex, noiseSampler, _e93, 0f);
-    return _e94.x;
+    let _e91 = (*pos_1);
+    uvw_1 = (_e91 + vec3(0.5f));
+    let _e94 = (*offset_1);
+    scaledOffset_1 = (0.02f * f32(_e94));
+    let _e97 = scaledOffset_1;
+    let _e99 = uvw_1;
+    uvw_1 = (_e99 + (vec3<f32>(0.06f, 0f, 0.02f) * _e97));
+    let _e101 = scaledOffset_1;
+    let _e103 = (*pos_1)[1u];
+    let _e109 = uvw_1;
+    uvw_1 = (_e109 + (vec3<f32>(0.12f, 0f, -0.08f) * (_e101 + (sin((_e103 * 2f)) * 0.5f))));
+    let _e111 = uvw_1;
+    let _e112 = textureSampleLevel(worleyTex, noiseSampler, _e111, 0f);
+    return _e112.x;
 }
 
 fn sampleDensity_u0028_vf3_u003b_f1_u003b(p: ptr<function, vec3<f32>>, sdfDist: ptr<function, f32>) -> f32 {
-    var edgeNoise: f32;
+    var d: f32;
     var param_4: vec3<f32>;
     var param_5: u32;
-    var d: f32;
     var fadeout: f32;
     var noise: f32;
     var param_6: vec3<f32>;
@@ -4653,356 +4892,367 @@ fn sampleDensity_u0028_vf3_u003b_f1_u003b(p: ptr<function, vec3<f32>>, sdfDist: 
     var param_17: f32;
     var param_18: f32;
 
-    let _e90 = (*p);
-    param_4 = (_e90 * 2f);
-    let _e93 = unnamed_1.frameCounter;
-    param_5 = _e93;
-    let _e94 = sampleWorley_u0028_vf3_u003b_u1_u003b((&param_4), (&param_5));
-    edgeNoise = _e94;
-    let _e95 = (*sdfDist);
-    let _e97 = (*sdfDist);
-    let _e98 = edgeNoise;
-    d = (-(_e95) + (_e97 * (_e98 - 0.5f)));
-    let _e103 = unnamed.border;
-    let _e104 = d;
-    fadeout = smoothstep(0f, _e103, _e104);
-    let _e106 = fadeout;
-    if (_e106 <= 0f) {
+    let _e107 = (*sdfDist);
+    let _e109 = (*p);
+    param_4 = (_e109 * 0.6f);
+    let _e112 = unnamed_1.frameCounter;
+    param_5 = _e112;
+    let _e113 = sampleWorley_u0028_vf3_u003b_u1_u003b((&param_4), (&param_5));
+    d = (-(_e107) + (0.44f * (_e113 - 0.5f)));
+    let _e118 = unnamed.border;
+    let _e119 = d;
+    fadeout = smoothstep(0f, _e118, _e119);
+    let _e121 = fadeout;
+    if (_e121 <= 0f) {
         return 0f;
     }
-    let _e109 = unnamed.showWorley;
-    if (_e109 != 0u) {
-        let _e111 = (*p);
-        param_6 = _e111;
-        let _e113 = unnamed_1.frameCounter;
-        param_7 = _e113;
-        let _e114 = sampleWorley_u0028_vf3_u003b_u1_u003b((&param_6), (&param_7));
-        noise = _e114;
+    let _e124 = unnamed.showWorley;
+    if (_e124 != 0u) {
+        let _e126 = (*p);
+        param_6 = _e126;
+        let _e128 = unnamed_1.frameCounter;
+        param_7 = _e128;
+        let _e129 = sampleWorley_u0028_vf3_u003b_u1_u003b((&param_6), (&param_7));
+        noise = _e129;
     } else {
-        let _e116 = unnamed.showFBM;
-        if (_e116 != 0u) {
-            let _e118 = (*p);
-            param_8 = _e118;
-            let _e120 = unnamed_1.frameCounter;
-            param_9 = _e120;
-            let _e121 = sampleFBM_u0028_vf3_u003b_u1_u003b((&param_8), (&param_9));
-            noise = _e121;
+        let _e131 = unnamed.showFBM;
+        if (_e131 != 0u) {
+            let _e133 = (*p);
+            param_8 = _e133;
+            let _e135 = unnamed_1.frameCounter;
+            param_9 = _e135;
+            let _e136 = sampleFBM_u0028_vf3_u003b_u1_u003b((&param_8), (&param_9));
+            noise = _e136;
         } else {
-            let _e122 = (*p);
-            param_10 = _e122;
-            let _e124 = unnamed_1.frameCounter;
-            param_11 = _e124;
-            let _e125 = sampleWorley_u0028_vf3_u003b_u1_u003b((&param_10), (&param_11));
-            let _e126 = (*p);
-            param_12 = _e126;
-            let _e128 = unnamed_1.frameCounter;
-            param_13 = _e128;
-            let _e129 = sampleFBM_u0028_vf3_u003b_u1_u003b((&param_12), (&param_13));
-            noise = (0.5f * (_e125 + _e129));
+            let _e137 = (*p);
+            param_10 = _e137;
+            let _e139 = unnamed_1.frameCounter;
+            param_11 = _e139;
+            let _e140 = sampleWorley_u0028_vf3_u003b_u1_u003b((&param_10), (&param_11));
+            let _e141 = (*p);
+            param_12 = _e141;
+            let _e143 = unnamed_1.frameCounter;
+            param_13 = _e143;
+            let _e144 = sampleFBM_u0028_vf3_u003b_u1_u003b((&param_12), (&param_13));
+            noise = (0.5f * (_e140 + _e144));
         }
     }
-    let _e132 = fadeout;
-    let _e134 = noise;
-    param_14 = _e134;
-    param_15 = (1f - _e132);
+    let _e147 = fadeout;
+    let _e149 = noise;
+    param_14 = _e149;
+    param_15 = (1f - _e147);
     param_16 = 1f;
     param_17 = 0f;
     param_18 = 1f;
-    let _e135 = remap_u0028_f1_u003b_f1_u003b_f1_u003b_f1_u003b_f1_u003b((&param_14), (&param_15), (&param_16), (&param_17), (&param_18));
-    return max(_e135, 0f);
+    let _e150 = remap_u0028_f1_u003b_f1_u003b_f1_u003b_f1_u003b_f1_u003b((&param_14), (&param_15), (&param_16), (&param_17), (&param_18));
+    return max(_e150, 0f);
 }
 
-fn sdEllipsoid_u0028_vf3_u003b_vf3_u003b(p_1: ptr<function, vec3<f32>>, r: ptr<function, vec3<f32>>) -> f32 {
-    var k0_: f32;
-    var k1_: f32;
+fn map_u0028_vf3_u003b(p_1: ptr<function, vec3<f32>>) -> vec2<f32> {
+    var z: f32;
+    var halfTexel: f32;
+    var uvw_2: vec3<f32>;
+    var cloud: vec2<f32>;
+    var toLayer: f32;
+    var local: f32;
 
-    let _e73 = (*p_1);
-    let _e74 = (*r);
-    k0_ = length((_e73 / _e74));
-    let _e77 = (*p_1);
-    let _e78 = (*r);
-    let _e79 = (*r);
-    k1_ = length((_e77 / (_e78 * _e79)));
-    let _e83 = k0_;
-    let _e84 = k0_;
-    let _e87 = k1_;
-    return ((_e83 * (_e84 - 1f)) / _e87);
-}
-
-fn map_u0028_vf3_u003b(p_2: ptr<function, vec3<f32>>) -> f32 {
-    var d_1: f32;
-    var param_19: vec3<f32>;
-    var param_20: vec3<f32>;
-
-    let _e73 = (*p_2);
-    param_19 = _e73;
-    param_20 = vec3<f32>(5f, 5f, 1f);
-    let _e74 = sdEllipsoid_u0028_vf3_u003b_vf3_u003b((&param_19), (&param_20));
-    d_1 = _e74;
-    let _e75 = d_1;
-    return _e75;
+    let _e95 = (*p_1)[2u];
+    let _e97 = unnamed_1.skyBottom;
+    let _e99 = unnamed_1.skyTop;
+    z = clamp(_e95, _e97, _e99);
+    let _e101 = textureDimensions(skyTex, 0i);
+    halfTexel = (0.5f / f32(vec3<i32>(_e101).z));
+    let _e106 = (*p_1);
+    let _e109 = unnamed_1.skyPeriod;
+    let _e111 = (_e106.xy / vec2(_e109));
+    let _e112 = z;
+    let _e114 = unnamed_1.skyBottom;
+    let _e117 = unnamed_1.skyTop;
+    let _e119 = unnamed_1.skyBottom;
+    let _e122 = halfTexel;
+    let _e123 = halfTexel;
+    uvw_2 = vec3<f32>(_e111.x, _e111.y, clamp(((_e112 - _e114) / (_e117 - _e119)), _e122, (1f - _e123)));
+    let _e129 = uvw_2;
+    let _e130 = textureSampleLevel(skyTex, noiseSampler, _e129, 0f);
+    cloud = _e130.xy;
+    let _e133 = (*p_1)[2u];
+    let _e134 = z;
+    toLayer = abs((_e133 - _e134));
+    let _e137 = toLayer;
+    if (_e137 > 0f) {
+        let _e140 = cloud[0u];
+        let _e141 = toLayer;
+        local = (max(_e140, _e141) + 0.22f);
+    } else {
+        let _e145 = cloud[0u];
+        local = _e145;
+    }
+    let _e146 = local;
+    let _e148 = cloud[1u];
+    return vec2<f32>(_e146, _e148);
 }
 
 fn marchStep_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b_f1_u003b(ro: ptr<function, vec3<f32>>, rd: ptr<function, vec3<f32>>, t: ptr<function, f32>, volStep: ptr<function, f32>, segLen: ptr<function, f32>) -> f32 {
-    var p_3: vec3<f32>;
+    var p_2: vec3<f32>;
+    var cloud_1: vec2<f32>;
+    var param_19: vec3<f32>;
     var dist_1: f32;
-    var param_21: vec3<f32>;
-    var param_22: vec3<f32>;
-    var param_23: f32;
+    var param_20: vec3<f32>;
+    var param_21: f32;
 
-    let _e79 = (*ro);
-    let _e80 = (*rd);
-    let _e81 = (*t);
-    p_3 = (_e79 + (_e80 * _e81));
-    let _e84 = p_3;
-    param_21 = _e84;
-    let _e85 = map_u0028_vf3_u003b((&param_21));
-    dist_1 = _e85;
-    let _e86 = dist_1;
-    if (_e86 < 0.001f) {
-        let _e88 = (*volStep);
-        (*segLen) = _e88;
-        let _e89 = (*volStep);
-        let _e90 = (*t);
-        (*t) = (_e90 + _e89);
-        let _e92 = p_3;
-        param_22 = _e92;
-        let _e93 = dist_1;
-        param_23 = _e93;
-        let _e94 = sampleDensity_u0028_vf3_u003b_f1_u003b((&param_22), (&param_23));
-        return _e94;
+    let _e98 = (*ro);
+    let _e99 = (*rd);
+    let _e100 = (*t);
+    p_2 = (_e98 + (_e99 * _e100));
+    let _e103 = p_2;
+    param_19 = _e103;
+    let _e104 = map_u0028_vf3_u003b((&param_19));
+    cloud_1 = _e104;
+    let _e106 = cloud_1[0u];
+    dist_1 = (_e106 - 0.22f);
+    let _e108 = dist_1;
+    if (_e108 < 0.001f) {
+        let _e110 = (*volStep);
+        (*segLen) = _e110;
+        let _e111 = (*volStep);
+        let _e112 = (*t);
+        (*t) = (_e112 + _e111);
+        let _e115 = cloud_1[1u];
+        let _e116 = p_2;
+        param_20 = _e116;
+        let _e118 = cloud_1[0u];
+        param_21 = _e118;
+        let _e119 = sampleDensity_u0028_vf3_u003b_f1_u003b((&param_20), (&param_21));
+        return (_e115 * _e119);
     }
-    let _e95 = dist_1;
-    (*segLen) = _e95;
-    let _e96 = dist_1;
-    let _e97 = (*t);
-    (*t) = (_e97 + _e96);
+    let _e121 = dist_1;
+    let _e122 = (*volStep);
+    (*segLen) = max(_e121, (0.5f * _e122));
+    let _e125 = (*segLen);
+    let _e126 = (*t);
+    (*t) = (_e126 + _e125);
     return 0f;
 }
 
-fn lightTransmittance_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b(p_4: ptr<function, vec3<f32>>, L_1: ptr<function, vec3<f32>>, maxDist: ptr<function, f32>, jitter: ptr<function, f32>) -> f32 {
+fn lightTransmittance_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b(p_3: ptr<function, vec3<f32>>, L_1: ptr<function, vec3<f32>>, maxDist: ptr<function, f32>, jitter: ptr<function, f32>) -> f32 {
     var t_1: f32;
     var stepSize: f32;
     var opticalDepth: f32;
     var j: i32;
     var density: f32;
     var segLen_1: f32;
-    var param_24: vec3<f32>;
-    var param_25: vec3<f32>;
+    var param_22: vec3<f32>;
+    var param_23: vec3<f32>;
+    var param_24: f32;
+    var param_25: f32;
     var param_26: f32;
     var param_27: f32;
     var param_28: f32;
     var param_29: f32;
-    var param_30: f32;
 
     t_1 = 0f;
-    let _e87 = unnamed_2.lightStepSize;
-    let _e88 = (*jitter);
-    stepSize = (_e87 * (0.75f + (0.5f * _e88)));
+    let _e106 = unnamed_2.lightStepSize;
+    let _e107 = (*jitter);
+    stepSize = (_e106 * (0.75f + (0.5f * _e107)));
     opticalDepth = 0f;
     j = 0i;
     loop {
-        let _e92 = j;
-        let _e94 = unnamed_2.lightMaxSteps;
-        let _e96 = t_1;
-        let _e97 = (*maxDist);
-        if ((_e92 < _e94) && (_e96 < _e97)) {
-            let _e100 = stepSize;
-            let _e101 = (*maxDist);
-            let _e102 = t_1;
-            let _e105 = (*p_4);
-            param_24 = _e105;
-            let _e106 = (*L_1);
-            param_25 = _e106;
-            let _e107 = t_1;
-            param_26 = _e107;
-            param_27 = min(_e100, (_e101 - _e102));
-            let _e108 = marchStep_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b_f1_u003b((&param_24), (&param_25), (&param_26), (&param_27), (&param_28));
-            let _e109 = param_26;
-            t_1 = _e109;
-            let _e110 = param_28;
-            segLen_1 = _e110;
-            density = _e108;
-            let _e111 = density;
-            let _e112 = segLen_1;
-            let _e114 = opticalDepth;
-            opticalDepth = (_e114 + (_e111 * _e112));
-            let _e116 = opticalDepth;
-            param_29 = _e116;
-            let _e117 = beersLaw_u0028_f1_u003b((&param_29));
-            let _e119 = unnamed_2.lightEarlyExitAlpha;
-            if (_e117 < _e119) {
+        let _e111 = j;
+        let _e113 = unnamed_2.lightMaxSteps;
+        let _e115 = t_1;
+        let _e116 = (*maxDist);
+        if ((_e111 < _e113) && (_e115 < _e116)) {
+            let _e119 = stepSize;
+            let _e120 = (*maxDist);
+            let _e121 = t_1;
+            let _e124 = (*p_3);
+            param_22 = _e124;
+            let _e125 = (*L_1);
+            param_23 = _e125;
+            let _e126 = t_1;
+            param_24 = _e126;
+            param_25 = min(_e119, (_e120 - _e121));
+            let _e127 = marchStep_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b_f1_u003b((&param_22), (&param_23), (&param_24), (&param_25), (&param_26));
+            let _e128 = param_24;
+            t_1 = _e128;
+            let _e129 = param_26;
+            segLen_1 = _e129;
+            density = _e127;
+            let _e130 = density;
+            let _e131 = segLen_1;
+            let _e133 = opticalDepth;
+            opticalDepth = (_e133 + (_e130 * _e131));
+            let _e135 = opticalDepth;
+            param_27 = _e135;
+            let _e136 = beersLaw_u0028_f1_u003b((&param_27));
+            let _e138 = unnamed_2.lightEarlyExitAlpha;
+            if (_e136 < _e138) {
                 break;
             }
-            let _e122 = unnamed_2.lightStepGrowth;
-            let _e123 = stepSize;
-            stepSize = (_e123 * _e122);
+            let _e141 = unnamed_2.lightStepGrowth;
+            let _e142 = stepSize;
+            stepSize = (_e142 * _e141);
             continue;
         } else {
             break;
         }
         continuing {
-            let _e125 = j;
-            j = (_e125 + 1i);
+            let _e144 = j;
+            j = (_e144 + 1i);
         }
     }
-    let _e127 = opticalDepth;
-    param_30 = _e127;
-    let _e128 = beersLaw_u0028_f1_u003b((&param_30));
-    return _e128;
+    let _e146 = opticalDepth;
+    param_28 = _e146;
+    let _e147 = beersLaw_u0028_f1_u003b((&param_28));
+    let _e148 = opticalDepth;
+    param_29 = (0.25f * _e148);
+    let _e150 = beersLaw_u0028_f1_u003b((&param_29));
+    return max(_e147, (0.4f * _e150));
 }
 
 fn toFloat_u0028_u1_u003b(h: ptr<function, u32>) -> f32 {
-    let _e70 = (*h);
-    return (f32((_e70 >> bitcast<u32>(8u))) * 0.000000059604645f);
+    let _e88 = (*h);
+    return (f32((_e88 >> bitcast<u32>(8u))) * 0.000000059604645f);
 }
 
 fn pcg_u0028_u1_u003b(v_1: ptr<function, u32>) -> u32 {
     var state: u32;
     var word: u32;
 
-    let _e72 = (*v_1);
-    state = ((_e72 * 747796405u) + 2891336453u);
-    let _e75 = state;
-    let _e76 = state;
-    let _e82 = state;
-    word = (((_e75 >> bitcast<u32>(((_e76 >> bitcast<u32>(28u)) + 4u))) ^ _e82) * 277803737u);
-    let _e85 = word;
-    let _e88 = word;
-    return ((_e85 >> bitcast<u32>(22u)) ^ _e88);
+    let _e90 = (*v_1);
+    state = ((_e90 * 747796405u) + 2891336453u);
+    let _e93 = state;
+    let _e94 = state;
+    let _e100 = state;
+    word = (((_e93 >> bitcast<u32>(((_e94 >> bitcast<u32>(28u)) + 4u))) ^ _e100) * 277803737u);
+    let _e103 = word;
+    let _e106 = word;
+    return ((_e103 >> bitcast<u32>(22u)) ^ _e106);
 }
 
 fn hash_u0028_u1_u003b_u1_u003b(a: ptr<function, u32>, b: ptr<function, u32>) -> u32 {
+    var param_30: u32;
     var param_31: u32;
-    var param_32: u32;
 
-    let _e73 = (*a);
-    let _e74 = (*b);
-    param_31 = _e74;
-    let _e75 = pcg_u0028_u1_u003b((&param_31));
-    param_32 = (_e73 ^ _e75);
-    let _e77 = pcg_u0028_u1_u003b((&param_32));
-    return _e77;
+    let _e91 = (*a);
+    let _e92 = (*b);
+    param_30 = _e92;
+    let _e93 = pcg_u0028_u1_u003b((&param_30));
+    param_31 = (_e91 ^ _e93);
+    let _e95 = pcg_u0028_u1_u003b((&param_31));
+    return _e95;
 }
 
-fn directionalLightDir_u0028_() -> vec3<f32> {
-    var azimuth: f32;
-    var pitch_1: f32;
-
-    let _e72 = unnamed_2.directionalLightAzimuth;
-    azimuth = radians(_e72);
-    let _e75 = unnamed_2.directionalLightPitch;
-    pitch_1 = radians(_e75);
-    let _e77 = pitch_1;
-    let _e79 = azimuth;
-    let _e82 = pitch_1;
-    let _e84 = azimuth;
-    let _e87 = pitch_1;
-    return vec3<f32>((cos(_e77) * cos(_e79)), (cos(_e82) * sin(_e84)), sin(_e87));
-}
-
-fn inScatteredDirectionalLight_u0028_vf3_u003b_vf3_u003b_u1_u003b(p_5: ptr<function, vec3<f32>>, rayDir_1: ptr<function, vec3<f32>>, seed: ptr<function, u32>) -> vec3<f32> {
+fn inScatteredDirectionalLight_u0028_vf3_u003b_vf3_u003b_u1_u003b(p_4: ptr<function, vec3<f32>>, rayDir_2: ptr<function, vec3<f32>>, seed: ptr<function, u32>) -> vec3<f32> {
     var L_2: vec3<f32>;
     var shadow: f32;
+    var param_32: u32;
     var param_33: u32;
     var param_34: u32;
-    var param_35: u32;
+    var param_35: vec3<f32>;
     var param_36: vec3<f32>;
-    var param_37: vec3<f32>;
+    var param_37: f32;
     var param_38: f32;
-    var param_39: f32;
     var phase: f32;
+    var param_39: vec3<f32>;
     var param_40: vec3<f32>;
-    var param_41: vec3<f32>;
 
-    let _e85 = unnamed_2.directionalLightIntensity;
-    if (_e85 <= 0f) {
+    let _e103 = unnamed_2.directionalLightIntensity;
+    if (_e103 <= 0f) {
         return vec3<f32>(0f, 0f, 0f);
     }
-    let _e87 = directionalLightDir_u0028_();
-    L_2 = _e87;
-    let _e88 = (*seed);
-    param_33 = _e88;
-    param_34 = 2u;
-    let _e89 = hash_u0028_u1_u003b_u1_u003b((&param_33), (&param_34));
-    param_35 = _e89;
-    let _e90 = toFloat_u0028_u1_u003b((&param_35));
-    let _e91 = (*p_5);
-    param_36 = _e91;
-    let _e92 = L_2;
-    param_37 = _e92;
-    param_38 = 10f;
-    param_39 = _e90;
-    let _e93 = lightTransmittance_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b((&param_36), (&param_37), (&param_38), (&param_39));
-    shadow = _e93;
-    let _e94 = (*rayDir_1);
-    param_40 = _e94;
-    let _e95 = L_2;
-    param_41 = _e95;
-    let _e96 = phaseFunction_u0028_vf3_u003b_vf3_u003b((&param_40), (&param_41));
-    phase = _e96;
-    let _e98 = unnamed_2.directionalLightIntensity;
-    let _e100 = unnamed_2.directionalLightColor;
-    let _e102 = shadow;
-    let _e104 = phase;
-    return (((_e100 * _e98) * _e102) * _e104);
+    let _e105 = directionalLightDir_u0028_();
+    L_2 = _e105;
+    let _e106 = (*seed);
+    param_32 = _e106;
+    param_33 = 2u;
+    let _e107 = hash_u0028_u1_u003b_u1_u003b((&param_32), (&param_33));
+    param_34 = _e107;
+    let _e108 = toFloat_u0028_u1_u003b((&param_34));
+    let _e109 = (*p_4);
+    param_35 = _e109;
+    let _e110 = L_2;
+    param_36 = _e110;
+    param_37 = 10f;
+    param_38 = _e108;
+    let _e111 = lightTransmittance_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b((&param_35), (&param_36), (&param_37), (&param_38));
+    shadow = _e111;
+    let _e112 = (*rayDir_2);
+    param_39 = _e112;
+    let _e113 = L_2;
+    param_40 = _e113;
+    let _e114 = phaseFunction_u0028_vf3_u003b_vf3_u003b((&param_39), (&param_40));
+    phase = _e114;
+    let _e116 = unnamed_2.directionalLightIntensity;
+    let _e118 = unnamed_2.directionalLightColor;
+    let _e120 = shadow;
+    let _e122 = phase;
+    return (((_e118 * _e116) * _e120) * _e122);
 }
 
-fn inScatteredLight_u0028_vf3_u003b_vf3_u003b_vf3_u003b_u1_u003b(p_6: ptr<function, vec3<f32>>, rayDir_2: ptr<function, vec3<f32>>, lightPos: ptr<function, vec3<f32>>, seed_1: ptr<function, u32>) -> vec3<f32> {
+fn inScatteredLight_u0028_vf3_u003b_vf3_u003b_vf3_u003b_u1_u003b(p_5: ptr<function, vec3<f32>>, rayDir_3: ptr<function, vec3<f32>>, lightPos_1: ptr<function, vec3<f32>>, seed_1: ptr<function, u32>) -> vec3<f32> {
     var toLight: vec3<f32>;
     var lightDist: f32;
     var L_3: vec3<f32>;
     var shadow_1: f32;
+    var param_41: u32;
     var param_42: u32;
     var param_43: u32;
-    var param_44: u32;
+    var param_44: vec3<f32>;
     var param_45: vec3<f32>;
-    var param_46: vec3<f32>;
+    var param_46: f32;
     var param_47: f32;
-    var param_48: f32;
     var phase_1: f32;
+    var param_48: vec3<f32>;
     var param_49: vec3<f32>;
-    var param_50: vec3<f32>;
     var falloffDist: f32;
+    var fade: f32;
 
-    let _e88 = (*lightPos);
-    let _e89 = (*p_6);
-    toLight = (_e88 - _e89);
-    let _e91 = toLight;
-    lightDist = max(length(_e91), 0.0001f);
-    let _e94 = toLight;
-    let _e95 = lightDist;
-    L_3 = (_e94 / vec3(_e95));
-    let _e98 = (*seed_1);
-    param_42 = _e98;
-    param_43 = 1u;
-    let _e99 = hash_u0028_u1_u003b_u1_u003b((&param_42), (&param_43));
-    param_44 = _e99;
-    let _e100 = toFloat_u0028_u1_u003b((&param_44));
-    let _e101 = (*p_6);
-    param_45 = _e101;
-    let _e102 = L_3;
-    param_46 = _e102;
-    let _e103 = lightDist;
-    param_47 = _e103;
-    param_48 = _e100;
-    let _e104 = lightTransmittance_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b((&param_45), (&param_46), (&param_47), (&param_48));
-    shadow_1 = _e104;
-    let _e105 = (*rayDir_2);
-    param_49 = _e105;
-    let _e106 = L_3;
-    param_50 = _e106;
-    let _e107 = phaseFunction_u0028_vf3_u003b_vf3_u003b((&param_49), (&param_50));
-    phase_1 = _e107;
-    let _e108 = lightDist;
-    falloffDist = max(_e108, 0.1f);
-    let _e111 = unnamed_2.pointLightIntensity;
-    let _e113 = unnamed_2.pointLightColor;
-    let _e115 = shadow_1;
-    let _e117 = phase_1;
-    let _e119 = falloffDist;
-    let _e120 = falloffDist;
-    return ((((_e113 * _e111) * _e115) * _e117) / vec3((_e119 * _e120)));
+    let _e107 = (*lightPos_1);
+    let _e108 = (*p_5);
+    toLight = (_e107 - _e108);
+    let _e110 = toLight;
+    lightDist = max(length(_e110), 0.0001f);
+    let _e113 = lightDist;
+    if (_e113 > 12f) {
+        return vec3<f32>(0f, 0f, 0f);
+    }
+    let _e115 = toLight;
+    let _e116 = lightDist;
+    L_3 = (_e115 / vec3(_e116));
+    let _e119 = (*seed_1);
+    param_41 = _e119;
+    param_42 = 1u;
+    let _e120 = hash_u0028_u1_u003b_u1_u003b((&param_41), (&param_42));
+    param_43 = _e120;
+    let _e121 = toFloat_u0028_u1_u003b((&param_43));
+    let _e122 = (*p_5);
+    param_44 = _e122;
+    let _e123 = L_3;
+    param_45 = _e123;
+    let _e124 = lightDist;
+    param_46 = _e124;
+    param_47 = _e121;
+    let _e125 = lightTransmittance_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b((&param_44), (&param_45), (&param_46), (&param_47));
+    shadow_1 = _e125;
+    let _e126 = (*rayDir_3);
+    param_48 = _e126;
+    let _e127 = L_3;
+    param_49 = _e127;
+    let _e128 = phaseFunction_u0028_vf3_u003b_vf3_u003b((&param_48), (&param_49));
+    phase_1 = _e128;
+    let _e129 = lightDist;
+    falloffDist = max(_e129, 0.1f);
+    let _e131 = lightDist;
+    fade = (1f - smoothstep(6f, 12f, _e131));
+    let _e135 = unnamed_2.pointLightIntensity;
+    let _e136 = fade;
+    let _e139 = unnamed_2.pointLightColor;
+    let _e141 = shadow_1;
+    let _e143 = phase_1;
+    let _e145 = falloffDist;
+    let _e146 = falloffDist;
+    return ((((_e139 * (_e135 * _e136)) * _e141) * _e143) / vec3((_e145 * _e146)));
 }
 
 fn intersectSphere_u0028_vf3_u003b_vf3_u003b_vf3_u003b_f1_u003b(ro_1: ptr<function, vec3<f32>>, rd_1: ptr<function, vec3<f32>>, center: ptr<function, vec3<f32>>, radius: ptr<function, f32>) -> f32 {
@@ -5012,54 +5262,54 @@ fn intersectSphere_u0028_vf3_u003b_vf3_u003b_vf3_u003b_f1_u003b(ro_1: ptr<functi
     var h_1: f32;
     var t_2: f32;
 
-    let _e78 = (*ro_1);
-    let _e79 = (*center);
-    oc = (_e78 - _e79);
-    let _e81 = oc;
-    let _e82 = (*rd_1);
-    b_1 = dot(_e81, _e82);
-    let _e84 = oc;
-    let _e85 = oc;
-    let _e87 = (*radius);
-    let _e88 = (*radius);
-    c = (dot(_e84, _e85) - (_e87 * _e88));
-    let _e91 = b_1;
-    let _e92 = b_1;
-    let _e94 = c;
-    h_1 = ((_e91 * _e92) - _e94);
-    let _e96 = h_1;
-    if (_e96 < 0f) {
+    let _e96 = (*ro_1);
+    let _e97 = (*center);
+    oc = (_e96 - _e97);
+    let _e99 = oc;
+    let _e100 = (*rd_1);
+    b_1 = dot(_e99, _e100);
+    let _e102 = oc;
+    let _e103 = oc;
+    let _e105 = (*radius);
+    let _e106 = (*radius);
+    c = (dot(_e102, _e103) - (_e105 * _e106));
+    let _e109 = b_1;
+    let _e110 = b_1;
+    let _e112 = c;
+    h_1 = ((_e109 * _e110) - _e112);
+    let _e114 = h_1;
+    if (_e114 < 0f) {
         return -1f;
     }
-    let _e98 = h_1;
-    h_1 = sqrt(_e98);
-    let _e100 = b_1;
-    let _e102 = h_1;
-    t_2 = (-(_e100) - _e102);
-    let _e104 = t_2;
-    if (_e104 < 0f) {
-        let _e106 = b_1;
-        let _e108 = h_1;
-        t_2 = (-(_e106) + _e108);
+    let _e116 = h_1;
+    h_1 = sqrt(_e116);
+    let _e118 = b_1;
+    let _e120 = h_1;
+    t_2 = (-(_e118) - _e120);
+    let _e122 = t_2;
+    if (_e122 < 0f) {
+        let _e124 = b_1;
+        let _e126 = h_1;
+        t_2 = (-(_e124) + _e126);
     }
-    let _e110 = t_2;
-    return _e110;
+    let _e128 = t_2;
+    return _e128;
 }
 
 fn currentLightPosition_u0028_() -> vec3<f32> {
     var s: f32;
 
-    let _e71 = unnamed_2.pointLightAnimate;
-    if (_e71 == 0u) {
-        let _e74 = unnamed_2.pointLightPosition;
-        return _e74;
+    let _e89 = unnamed_2.pointLightAnimate;
+    if (_e89 == 0u) {
+        let _e92 = unnamed_2.pointLightPosition;
+        return _e92;
     }
-    let _e76 = unnamed_1.frameCounter;
-    s = (0.01f * f32(_e76));
-    let _e79 = s;
-    let _e81 = s;
-    let _e84 = s;
-    return (vec3<f32>(3f, 3f, 1f) * vec3<f32>(sin(_e79), sin((2f * _e81)), cos(_e84)));
+    let _e94 = unnamed_1.frameCounter;
+    s = (0.01f * f32(_e94));
+    let _e97 = s;
+    let _e99 = s;
+    let _e102 = s;
+    return (vec3<f32>(3f, 3f, 1f) * vec3<f32>(sin(_e97), sin((2f * _e99)), cos(_e102)));
 }
 
 fn spawnRay_u0028_vf2_u003b(tc_1: ptr<function, vec2<f32>>) -> vec3<f32> {
@@ -5069,269 +5319,320 @@ fn spawnRay_u0028_vf2_u003b(tc_1: ptr<function, vec2<f32>>) -> vec3<f32> {
     var up: vec3<f32>;
     var halfTan: f32;
 
-    let _e75 = (*tc_1);
-    uv = ((_e75 * 2f) - vec2(1f));
-    let _e80 = unnamed_1.aspect;
-    let _e82 = uv[0u];
-    uv[0u] = (_e82 * _e80);
-    let _e86 = unnamed_1.cameraCenter;
-    let _e88 = unnamed_1.cameraEye;
-    forward = normalize((_e86 - _e88));
-    let _e91 = forward;
-    let _e93 = unnamed_1.cameraUp;
-    left = normalize(cross(_e91, _e93));
-    let _e96 = left;
-    let _e97 = forward;
-    up = -(cross(_e96, _e97));
-    let _e101 = unnamed_1.cameraFovDeg;
-    halfTan = tan((radians(_e101) * 0.5f));
-    let _e105 = forward;
-    let _e107 = uv[0u];
-    let _e108 = halfTan;
-    let _e110 = left;
-    let _e114 = uv[1u];
-    let _e115 = halfTan;
-    let _e117 = up;
-    return normalize(((_e105 + (_e110 * (_e107 * _e108))) + (_e117 * (_e114 * _e115))));
+    let _e93 = (*tc_1);
+    uv = ((_e93 * 2f) - vec2(1f));
+    let _e98 = unnamed_1.aspect;
+    let _e100 = uv[0u];
+    uv[0u] = (_e100 * _e98);
+    let _e104 = unnamed_1.cameraCenter;
+    let _e106 = unnamed_1.cameraEye;
+    forward = normalize((_e104 - _e106));
+    let _e109 = forward;
+    let _e111 = unnamed_1.cameraUp;
+    left = normalize(cross(_e109, _e111));
+    let _e114 = left;
+    let _e115 = forward;
+    up = -(cross(_e114, _e115));
+    let _e119 = unnamed_1.cameraFovDeg;
+    halfTan = tan((radians(_e119) * 0.5f));
+    let _e123 = forward;
+    let _e125 = uv[0u];
+    let _e126 = halfTan;
+    let _e128 = left;
+    let _e132 = uv[1u];
+    let _e133 = halfTan;
+    let _e135 = up;
+    return normalize(((_e123 + (_e128 * (_e125 * _e126))) + (_e135 * (_e132 * _e133))));
 }
 
 fn hash_u0028_u1_u003b_u1_u003b_u1_u003b(a_1: ptr<function, u32>, b_2: ptr<function, u32>, c_1: ptr<function, u32>) -> u32 {
+    var param_50: u32;
     var param_51: u32;
     var param_52: u32;
-    var param_53: u32;
 
-    let _e75 = (*a_1);
-    let _e76 = (*b_2);
-    let _e77 = (*c_1);
-    param_51 = _e77;
-    let _e78 = pcg_u0028_u1_u003b((&param_51));
-    param_52 = (_e76 ^ _e78);
-    let _e80 = pcg_u0028_u1_u003b((&param_52));
-    param_53 = (_e75 ^ _e80);
-    let _e82 = pcg_u0028_u1_u003b((&param_53));
-    return _e82;
+    let _e93 = (*a_1);
+    let _e94 = (*b_2);
+    let _e95 = (*c_1);
+    param_50 = _e95;
+    let _e96 = pcg_u0028_u1_u003b((&param_50));
+    param_51 = (_e94 ^ _e96);
+    let _e98 = pcg_u0028_u1_u003b((&param_51));
+    param_52 = (_e93 ^ _e98);
+    let _e100 = pcg_u0028_u1_u003b((&param_52));
+    return _e100;
 }
 
 fn main_1() {
     var seed_2: u32;
+    var param_53: u32;
     var param_54: u32;
     var param_55: u32;
-    var param_56: u32;
-    var rayDir_3: vec3<f32>;
-    var param_57: vec2<f32>;
+    var rayDir_4: vec3<f32>;
+    var param_56: vec2<f32>;
     var t_3: f32;
     var transmittance: f32;
     var cloudColor: vec3<f32>;
     var ambient: vec3<f32>;
-    var lightPos_1: vec3<f32>;
+    var lightPos_2: vec3<f32>;
     var tLight: f32;
+    var param_57: vec3<f32>;
     var param_58: vec3<f32>;
     var param_59: vec3<f32>;
-    var param_60: vec3<f32>;
-    var param_61: f32;
+    var param_60: f32;
     var lightHit: bool;
     var tMax: f32;
-    var local: f32;
+    var local_1: f32;
     var volumeStep: f32;
+    var cloudDistance: f32;
+    var lampDist: f32;
+    var lampVisibility: f32;
     var i: i32;
     var stepSeed: u32;
+    var param_61: u32;
     var param_62: u32;
-    var param_63: u32;
     var stepSize_1: f32;
-    var param_64: u32;
+    var param_63: u32;
     var rayPos: vec3<f32>;
     var density_1: f32;
     var segLen_2: f32;
+    var param_64: vec3<f32>;
     var param_65: vec3<f32>;
-    var param_66: vec3<f32>;
+    var param_66: f32;
     var param_67: f32;
     var param_68: f32;
-    var param_69: f32;
     var stepTransmittance: f32;
-    var param_70: f32;
+    var param_69: f32;
     var light: vec3<f32>;
+    var param_70: vec3<f32>;
     var param_71: vec3<f32>;
     var param_72: vec3<f32>;
-    var param_73: vec3<f32>;
-    var param_74: u32;
+    var param_73: u32;
+    var param_74: vec3<f32>;
     var param_75: vec3<f32>;
-    var param_76: vec3<f32>;
-    var param_77: u32;
+    var param_76: u32;
     var alpha: f32;
     var behind: vec3<f32>;
-    var local_1: vec3<f32>;
-    var param_78: vec3<f32>;
+    var local_2: vec3<f32>;
+    var param_77: vec3<f32>;
     var color_1: vec3<f32>;
+    var haze: f32;
+    var param_78: vec3<f32>;
     var param_79: vec3<f32>;
-    var phi_943_: bool;
+    var param_80: vec3<f32>;
+    var param_81: vec3<f32>;
+    var phi_1126_: bool;
 
-    let _e120 = gl_FragCoord_1[0u];
-    let _e123 = gl_FragCoord_1[1u];
-    let _e126 = unnamed_1.frameCounter;
-    param_54 = u32(_e120);
-    param_55 = u32(_e123);
-    param_56 = _e126;
-    let _e127 = hash_u0028_u1_u003b_u1_u003b_u1_u003b((&param_54), (&param_55), (&param_56));
-    seed_2 = _e127;
-    let _e128 = tc_2;
-    param_57 = _e128;
-    let _e129 = spawnRay_u0028_vf2_u003b((&param_57));
-    rayDir_3 = _e129;
+    let _e145 = gl_FragCoord_1[0u];
+    let _e148 = gl_FragCoord_1[1u];
+    let _e151 = unnamed_1.frameCounter;
+    param_53 = u32(_e145);
+    param_54 = u32(_e148);
+    param_55 = _e151;
+    let _e152 = hash_u0028_u1_u003b_u1_u003b_u1_u003b((&param_53), (&param_54), (&param_55));
+    seed_2 = _e152;
+    let _e153 = tc_2;
+    param_56 = _e153;
+    let _e154 = spawnRay_u0028_vf2_u003b((&param_56));
+    rayDir_4 = _e154;
     t_3 = 0f;
     transmittance = 1f;
     cloudColor = vec3<f32>(0f, 0f, 0f);
-    let _e131 = unnamed_2.ambientIntensity;
-    let _e133 = unnamed_2.ambientColor;
-    ambient = (_e133 * _e131);
-    let _e135 = currentLightPosition_u0028_();
-    lightPos_1 = _e135;
-    let _e137 = unnamed_1.cameraEye;
-    param_58 = _e137;
-    let _e138 = rayDir_3;
-    param_59 = _e138;
-    let _e139 = lightPos_1;
-    param_60 = _e139;
-    param_61 = 0.1f;
-    let _e140 = intersectSphere_u0028_vf3_u003b_vf3_u003b_vf3_u003b_f1_u003b((&param_58), (&param_59), (&param_60), (&param_61));
-    tLight = _e140;
-    let _e141 = tLight;
-    lightHit = (_e141 >= 0f);
-    let _e143 = lightHit;
-    if _e143 {
-        let _e144 = tLight;
-        let _e146 = unnamed.raymarchMaxDist;
-        local = min(_e144, _e146);
+    let _e156 = unnamed_2.ambientIntensity;
+    let _e158 = unnamed_2.ambientColor;
+    ambient = (_e158 * _e156);
+    let _e160 = currentLightPosition_u0028_();
+    lightPos_2 = _e160;
+    let _e162 = unnamed_1.cameraEye;
+    param_57 = _e162;
+    let _e163 = rayDir_4;
+    param_58 = _e163;
+    let _e164 = lightPos_2;
+    param_59 = _e164;
+    param_60 = 0.1f;
+    let _e165 = intersectSphere_u0028_vf3_u003b_vf3_u003b_vf3_u003b_f1_u003b((&param_57), (&param_58), (&param_59), (&param_60));
+    tLight = _e165;
+    let _e166 = tLight;
+    lightHit = (_e166 >= 0f);
+    let _e168 = lightHit;
+    if _e168 {
+        let _e169 = tLight;
+        let _e171 = unnamed.raymarchMaxDist;
+        local_1 = min(_e169, _e171);
     } else {
-        let _e149 = unnamed.raymarchMaxDist;
-        local = _e149;
+        let _e174 = unnamed.raymarchMaxDist;
+        local_1 = _e174;
     }
-    let _e150 = local;
-    tMax = _e150;
-    let _e152 = unnamed.volumeStepSize;
-    volumeStep = _e152;
+    let _e175 = local_1;
+    tMax = _e175;
+    let _e177 = unnamed.volumeStepSize;
+    volumeStep = _e177;
+    cloudDistance = 0f;
+    let _e178 = lightPos_2;
+    let _e180 = unnamed_1.cameraEye;
+    lampDist = length((_e178 - _e180));
+    lampVisibility = 1f;
     i = 0i;
     loop {
-        let _e153 = i;
-        let _e155 = unnamed.raymarchMaxSteps;
-        if (_e153 < _e155) {
-            let _e157 = t_3;
-            let _e158 = tMax;
-            let _e159 = (_e157 > _e158);
-            phi_943_ = _e159;
-            if !(_e159) {
-                let _e161 = transmittance;
-                let _e163 = unnamed.volumeEarlyExitAlpha;
-                phi_943_ = (_e161 < _e163);
+        let _e183 = i;
+        let _e185 = unnamed.raymarchMaxSteps;
+        if (_e183 < _e185) {
+            let _e187 = t_3;
+            let _e188 = tMax;
+            let _e189 = (_e187 > _e188);
+            phi_1126_ = _e189;
+            if !(_e189) {
+                let _e191 = transmittance;
+                let _e193 = unnamed.volumeEarlyExitAlpha;
+                phi_1126_ = (_e191 < _e193);
             }
-            let _e166 = phi_943_;
-            if _e166 {
+            let _e196 = phi_1126_;
+            if _e196 {
                 break;
             }
-            let _e167 = i;
-            let _e169 = seed_2;
-            param_62 = _e169;
-            param_63 = bitcast<u32>(_e167);
-            let _e170 = hash_u0028_u1_u003b_u1_u003b((&param_62), (&param_63));
-            stepSeed = _e170;
-            let _e171 = volumeStep;
-            let _e172 = stepSeed;
-            param_64 = _e172;
-            let _e173 = toFloat_u0028_u1_u003b((&param_64));
-            stepSize_1 = (_e171 * (0.75f + (0.5f * _e173)));
-            let _e178 = unnamed_1.cameraEye;
-            let _e179 = rayDir_3;
-            let _e180 = t_3;
-            rayPos = (_e178 + (_e179 * _e180));
-            let _e184 = unnamed_1.cameraEye;
-            param_65 = _e184;
-            let _e185 = rayDir_3;
-            param_66 = _e185;
-            let _e186 = t_3;
-            param_67 = _e186;
-            let _e187 = stepSize_1;
-            param_68 = _e187;
-            let _e188 = marchStep_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b_f1_u003b((&param_65), (&param_66), (&param_67), (&param_68), (&param_69));
-            let _e189 = param_67;
-            t_3 = _e189;
-            let _e190 = param_69;
-            segLen_2 = _e190;
-            density_1 = _e188;
-            let _e191 = density_1;
-            if (_e191 <= 0f) {
+            let _e197 = i;
+            let _e199 = seed_2;
+            param_61 = _e199;
+            param_62 = bitcast<u32>(_e197);
+            let _e200 = hash_u0028_u1_u003b_u1_u003b((&param_61), (&param_62));
+            stepSeed = _e200;
+            let _e201 = volumeStep;
+            let _e202 = t_3;
+            let _e206 = stepSeed;
+            param_63 = _e206;
+            let _e207 = toFloat_u0028_u1_u003b((&param_63));
+            stepSize_1 = ((_e201 * max(1f, (_e202 / 6f))) * (0.75f + (0.5f * _e207)));
+            let _e212 = unnamed_1.cameraEye;
+            let _e213 = rayDir_4;
+            let _e214 = t_3;
+            rayPos = (_e212 + (_e213 * _e214));
+            let _e218 = unnamed_1.cameraEye;
+            param_64 = _e218;
+            let _e219 = rayDir_4;
+            param_65 = _e219;
+            let _e220 = t_3;
+            param_66 = _e220;
+            let _e221 = stepSize_1;
+            param_67 = _e221;
+            let _e222 = marchStep_u0028_vf3_u003b_vf3_u003b_f1_u003b_f1_u003b_f1_u003b((&param_64), (&param_65), (&param_66), (&param_67), (&param_68));
+            let _e223 = param_66;
+            t_3 = _e223;
+            let _e224 = param_68;
+            segLen_2 = _e224;
+            density_1 = _e222;
+            let _e225 = density_1;
+            if (_e225 <= 0f) {
+                let _e227 = segLen_2;
+                let _e228 = stepSize_1;
+                if (_e227 > (2f * _e228)) {
+                    let _e232 = unnamed.volumeStepSize;
+                    volumeStep = _e232;
+                }
                 continue;
             }
-            let _e194 = unnamed.volumeStepGrowth;
-            let _e195 = volumeStep;
-            volumeStep = (_e195 * _e194);
-            let _e197 = density_1;
-            let _e198 = segLen_2;
-            param_70 = (_e197 * _e198);
-            let _e200 = beersLaw_u0028_f1_u003b((&param_70));
-            stepTransmittance = _e200;
-            let _e201 = rayPos;
-            param_71 = _e201;
-            let _e202 = rayDir_3;
-            param_72 = _e202;
-            let _e203 = lightPos_1;
-            param_73 = _e203;
-            let _e204 = stepSeed;
-            param_74 = _e204;
-            let _e205 = inScatteredLight_u0028_vf3_u003b_vf3_u003b_vf3_u003b_u1_u003b((&param_71), (&param_72), (&param_73), (&param_74));
-            let _e206 = rayPos;
-            param_75 = _e206;
-            let _e207 = rayDir_3;
-            param_76 = _e207;
-            let _e208 = stepSeed;
-            param_77 = _e208;
-            let _e209 = inScatteredDirectionalLight_u0028_vf3_u003b_vf3_u003b_u1_u003b((&param_75), (&param_76), (&param_77));
-            let _e211 = ambient;
-            light = ((_e205 + _e209) + _e211);
-            let _e213 = transmittance;
-            let _e214 = stepTransmittance;
-            let _e217 = light;
-            let _e219 = cloudColor;
-            cloudColor = (_e219 + (_e217 * (_e213 * (1f - _e214))));
-            let _e221 = stepTransmittance;
-            let _e222 = transmittance;
-            transmittance = (_e222 * _e221);
+            let _e234 = unnamed.volumeStepGrowth;
+            let _e235 = volumeStep;
+            volumeStep = (_e235 * _e234);
+            let _e237 = density_1;
+            let _e238 = segLen_2;
+            param_69 = (_e237 * _e238);
+            let _e240 = beersLaw_u0028_f1_u003b((&param_69));
+            stepTransmittance = _e240;
+            let _e241 = rayPos;
+            param_70 = _e241;
+            let _e242 = rayDir_4;
+            param_71 = _e242;
+            let _e243 = lightPos_2;
+            param_72 = _e243;
+            let _e244 = stepSeed;
+            param_73 = _e244;
+            let _e245 = inScatteredLight_u0028_vf3_u003b_vf3_u003b_vf3_u003b_u1_u003b((&param_70), (&param_71), (&param_72), (&param_73));
+            let _e246 = rayPos;
+            param_74 = _e246;
+            let _e247 = rayDir_4;
+            param_75 = _e247;
+            let _e248 = stepSeed;
+            param_76 = _e248;
+            let _e249 = inScatteredDirectionalLight_u0028_vf3_u003b_vf3_u003b_u1_u003b((&param_74), (&param_75), (&param_76));
+            let _e251 = ambient;
+            let _e253 = unnamed_1.skyBottom;
+            let _e255 = rayPos[2u];
+            light = ((_e245 + _e249) + (_e251 * mix(0.45f, 1f, smoothstep(_e253, 1.5f, _e255))));
+            let _e260 = transmittance;
+            let _e261 = stepTransmittance;
+            let _e264 = light;
+            let _e266 = cloudColor;
+            cloudColor = (_e266 + (_e264 * (_e260 * (1f - _e261))));
+            let _e268 = transmittance;
+            let _e269 = stepTransmittance;
+            let _e272 = t_3;
+            let _e274 = cloudDistance;
+            cloudDistance = (_e274 + ((_e268 * (1f - _e269)) * _e272));
+            let _e276 = stepTransmittance;
+            let _e277 = transmittance;
+            transmittance = (_e277 * _e276);
+            let _e279 = t_3;
+            let _e280 = lampDist;
+            if (_e279 < _e280) {
+                let _e282 = transmittance;
+                lampVisibility = _e282;
+            }
             continue;
         } else {
             break;
         }
         continuing {
-            let _e224 = i;
-            i = (_e224 + 1i);
+            let _e283 = i;
+            i = (_e283 + 1i);
         }
     }
-    let _e226 = transmittance;
-    alpha = (1f - _e226);
-    let _e228 = lightHit;
-    if _e228 {
-        let _e230 = unnamed_2.pointLightColor;
-        local_1 = _e230;
+    let _e285 = transmittance;
+    alpha = (1f - _e285);
+    let _e287 = lightHit;
+    if _e287 {
+        let _e288 = lampSurface_u0028_();
+        local_2 = _e288;
     } else {
-        let _e231 = rayDir_3;
-        param_78 = _e231;
-        let _e232 = background_u0028_vf3_u003b((&param_78));
-        local_1 = _e232;
+        let _e289 = rayDir_4;
+        param_77 = _e289;
+        let _e290 = background_u0028_vf3_u003b((&param_77));
+        local_2 = _e290;
     }
-    let _e233 = local_1;
-    behind = _e233;
-    let _e234 = transmittance;
-    let _e235 = behind;
-    color_1 = (_e235 * _e234);
-    let _e237 = alpha;
-    if (_e237 > 0f) {
-        let _e239 = alpha;
-        let _e240 = cloudColor;
-        let _e241 = alpha;
-        param_79 = (_e240 / vec3(_e241));
-        let _e244 = toneMapper_u0028_vf3_u003b((&param_79));
-        let _e246 = color_1;
-        color_1 = (_e246 + (_e244 * _e239));
+    let _e291 = local_2;
+    behind = _e291;
+    let _e292 = transmittance;
+    let _e293 = behind;
+    color_1 = (_e293 * _e292);
+    let _e295 = alpha;
+    if (_e295 > 0f) {
+        let _e297 = cloudDistance;
+        let _e298 = alpha;
+        haze = (1f - exp(-(pow(((_e297 / _e298) / 26f), 2f))));
+        let _e305 = alpha;
+        let _e306 = cloudColor;
+        let _e307 = alpha;
+        param_78 = (_e306 / vec3(_e307));
+        let _e310 = toneMapper_u0028_vf3_u003b((&param_78));
+        let _e311 = rayDir_4;
+        param_79 = _e311;
+        let _e312 = background_u0028_vf3_u003b((&param_79));
+        let _e313 = haze;
+        let _e317 = color_1;
+        color_1 = (_e317 + (mix(_e310, _e312, vec3(_e313)) * _e305));
     }
-    let _e248 = color_1;
-    fragColor = vec4<f32>(_e248.x, _e248.y, _e248.z, 1f);
+    let _e319 = lightHit;
+    if !(_e319) {
+        let _e321 = lampVisibility;
+        let _e322 = rayDir_4;
+        param_80 = _e322;
+        let _e323 = lightPos_2;
+        param_81 = _e323;
+        let _e324 = lampGlow_u0028_vf3_u003b_vf3_u003b((&param_80), (&param_81));
+        let _e326 = color_1;
+        let _e330 = color_1;
+        color_1 = (_e330 + ((_e324 * _e321) * (vec3(1f) - _e326)));
+    }
+    let _e332 = color_1;
+    fragColor = vec4<f32>(_e332.x, _e332.y, _e332.z, 1f);
     return;
 }
 
