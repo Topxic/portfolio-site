@@ -25,7 +25,7 @@ for (const app of apps) {
     // are renamed.
     // <app>.build-info.json (written by the showcases build) records which commits it came from.
     const name = f === `${app}.html` ? 'index.html' : f === `${app}.build-info.json` ? 'build-info.json' : f;
-    cpSync(join(source, f), join(target, name));
+    cpSync(join(source, f), join(target, name), { recursive: true }); // <app>.<name>/ is a folder
   }
   console.log(`${app}: ${files.length} files`);
 }
