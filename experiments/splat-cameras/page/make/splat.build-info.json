@@ -1,10 +1,10 @@
 {
   "app": "splat",
   "showcasesCommit": "2d8a19c5e9d900ec0286adf1cb32d91bcf850ad1",
-  "showcasesDirty": false,
+  "showcasesDirty": true,
   "engineCommit": "0ea9b15be783286acba982a483ab5daf910fb2b6",
   "engineDirty": false,
   "backends": ["webgpu", "webgl2"],
   "emscripten": "6.0.13",
-  "builtAt": "2026-12-26T20:09:21Z"
+  "builtAt": "2026-12-26T21:28:11Z"
 }
