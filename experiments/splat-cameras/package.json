@@ -1,8 +1,0 @@
-{
-  "name": "splat-cameras-test",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "colmap-wasm": "0.1.0"
-  }
-}
