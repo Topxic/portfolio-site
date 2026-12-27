@@ -48,14 +48,7 @@ class Reader {
     video.play().then(() => video.pause()).catch(() => {});
     await Promise.race([ready, this.failed]);
     video.pause();
-    // The sound can play without the pictures.
-    if (!video.videoWidth) throw new Error('This browser cannot read the pictures of the video.');
-    this.duration = video.duration;
-    this.width = video.videoWidth;
-    this.height = video.videoHeight;
   }
-
-  plan() {} // it can jump anywhere
 
   /** Shows the frame at `time`. False if the video does not get there. */
   async jump(time) {
@@ -76,10 +69,6 @@ class Reader {
     return false;
   }
 
-  draw(context, width, height) {
-    context.drawImage(this.video, 0, 0, width, height);
-  }
-
   release() {
     if (!this.video) return;
     this.video.removeAttribute('src');
@@ -89,27 +78,6 @@ class Reader {
   close() {
     this.release();
     URL.revokeObjectURL(this.url);
-  }
-}
-
-/** The browser's own player, or a decoder of ours if it cannot read the video. */
-async function openVideo(file) {
-  let reader = new Reader(file);
-  try {
-    await reader.open();
-    return reader;
-  } catch {
-    reader.close();
-  }
-  await inFront();
-  const { Decoder } = await import('./decode.js');
-  reader = new Decoder(file);
-  try {
-    await reader.open();
-    return reader;
-  } catch (e) {
-    reader.close();
-    throw e;
   }
 }
 
@@ -133,10 +101,12 @@ function sharpness(source, small) {
 
 /** Returns { frames: [{ name, data, sharpness }], width, height, duration, source, stalls }. */
 export async function pickFrames(file, count, longSide, onProgress) {
-  const reader = await openVideo(file);
+  const reader = new Reader(file);
   try {
-    const { duration, width: videoWidth, height: videoHeight } = reader;
+    await reader.open();
+    const { duration, videoWidth, videoHeight } = reader.video;
     if (!Number.isFinite(duration) || duration < 2) throw new Error('The video is too short.');
+    if (!videoWidth) throw new Error('This browser cannot read the pictures of the video.');
 
     const scale = Math.min(1, longSide / Math.max(videoWidth, videoHeight));
     const width = Math.round(videoWidth * scale), height = Math.round(videoHeight * scale);
@@ -153,16 +123,15 @@ export async function pickFrames(file, count, longSide, onProgress) {
 
     const frames = [];
     const total = count * CANDIDATES;
-    const times = Array.from({ length: total }, (_, k) => Math.min((duration * (k + 0.5)) / total, duration - 0.05));
-    reader.plan(times);
-    const source = `${videoWidth}x${videoHeight}, ${file.type || 'unknown type'}, ${(file.size / 1e6).toFixed(0)} MB${reader.codec ? `, own decoder for ${reader.codec}` : ''}`;
+    const source = `${videoWidth}x${videoHeight}, ${file.type || 'unknown type'}, ${(file.size / 1e6).toFixed(0)} MB`;
     let missing = 0, inARow = 0;
     for (let i = 0; i < count; i++) {
       let top = -1;
       for (let c = 0; c < CANDIDATES; c++) {
+        const time = Math.min((duration * (i * CANDIDATES + c + 0.5)) / total, duration - 0.05);
         // After a failure the stretch has to do with what it has.
-        if (!(await reader.jump(times[i * CANDIDATES + c]))) break;
-        reader.draw(context, width, height);
+        if (!(await reader.jump(time))) break;
+        context.drawImage(reader.video, 0, 0, width, height);
         const s = sharpness(canvas, small);
         if (s > top) { top = s; keep.drawImage(canvas, 0, 0); }
         onProgress(i * CANDIDATES + c + 1, total);
