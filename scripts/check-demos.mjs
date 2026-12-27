@@ -17,6 +17,11 @@ for (const app of listDemos()) {
   for (const f of ['index.html', `${app}.js`, `${app}.wasm`]) {
     if (!nonEmpty(at(f))) errors.push(`${app}: missing or empty ${f}`);
   }
+  // Loaded only when a visitor makes a splat, so nobody would notice right away.
+  if (app === 'splat') {
+    for (const f of ['make.js', 'frames.js', 'style.css', 'colmap/dist/index.js', 'colmap/LICENSE'])
+      if (!nonEmpty(at(`splat.make/${f}`))) errors.push(`splat: missing or empty splat.make/${f}`);
+  }
   if (nonEmpty(at('index.html'))) {
     const html = readFileSync(at('index.html'), 'utf8');
     // DemoCanvas.astro relies on these: the canvas fills the iframe, #status reports load errors.

@@ -7,7 +7,7 @@ agree.
 | Repository | What it holds | Output |
 | --- | --- | --- |
 | [plr-engine](https://github.com/Topxic/plr-engine) | Rendering engine: one API, OpenGL (desktop), WebGPU and WebGL 2 (web) backends, the web page shell | A library, `plr-shaderc`, test tools |
-| [showcases](https://github.com/Topxic/showcases) | The five demo apps (smoke2d, smoke3d, cloud, pathtracer, wordspace) | Desktop apps; web bundles `<app>.html/.js/.wasm/.data` + `<app>.build-info.json` |
+| [showcases](https://github.com/Topxic/showcases) | The six demo apps (smoke2d, smoke3d, cloud, pathtracer, wordspace, splat) | Desktop apps; web bundles `<app>.html/.js/.wasm/.data` + `<app>.build-info.json`; splat also has a folder `splat.make/`, loaded when a visitor makes a splat |
 | portfolio-site (this one) | The Astro site: profile, CV, showcase pages | Static site on Cloudflare Pages |
 
 ```mermaid

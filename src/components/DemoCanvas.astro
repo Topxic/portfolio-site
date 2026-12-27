@@ -4,8 +4,8 @@
 // On a phone it opens in a dialog that covers the page, since iPhones have no fullscreen for it.
 // Without a GPU the visitor is warned first, since the demo then runs in slow motion.
 // `webgl`: the demo can also run on WebGL 2, for browsers without WebGPU.
-interface Props { app: string; title: string; poster?: string; repo: string; webgl?: boolean; }
-const { app, title, poster, repo, webgl = false } = Astro.props;
+interface Props { app: string; title: string; poster?: string; repo: string; size: string; webgl?: boolean; }
+const { app, title, poster, repo, size, webgl = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <div class="demo" data-src={`${base}/demos/${app}/index.html`} data-title={title} data-webgl={webgl ? '' : undefined}>
@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     {poster && <img class="poster" src={base + poster} alt={`${title}, a still from the live demo`} width="1200" height="675" loading="lazy" decoding="async" />}
     <div class="overlay">
       <button class="btn launch" type="button">Launch live demo</button>
-      <p class="note">Runs in your browser on <span class="api">WebGPU</span>. About 1 MB; loads only when you click.</p>
+      <p class="note">Runs in your browser on <span class="api">WebGPU</span>. About {size}; loads only when you click.</p>
     </div>
     <div class="message slow" tabindex="-1" hidden>
       <p><strong>No graphics card (GPU) detected.</strong> The demo may run drastically slower and make this page hard to use.</p>
@@ -196,6 +196,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       launch.focus();
       live.textContent = 'Demo stopped.';
     };
+    /** For the visitor's own wish to stop: a demo says in `plrUnsaved` what would be lost. False if they stay. */
+    const askToStop = () => {
+      const unsaved = (frame?.contentWindow as any)?.plrUnsaved;
+      if (unsaved && !confirm(`${unsaved} Close the demo anyway?`)) return false;
+      stop();
+      return true;
+    };
 
     const start = async () => {
       launch.disabled = true;
@@ -239,14 +246,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       start();
     });
     get('.retry').addEventListener('click', start);
-    stopButton.addEventListener('click', stop);
-    get('.close').addEventListener('click', stop);
+    stopButton.addEventListener('click', askToStop);
+    get('.close').addEventListener('click', askToStop);
     dialog.addEventListener('cancel', (e) => {
       e.preventDefault(); // Escape: stop the demo as well, not only the dialog
-      stop();
+      askToStop();
     });
     addEventListener('popstate', () => {
-      if (dialog.open) stop();
+      if (dialog.open && !askToStop()) history.pushState({ demo: true }, ''); // Back was pressed, so its step is gone
     });
     get('.full').addEventListener('click', () => frame?.requestFullscreen?.());
   });

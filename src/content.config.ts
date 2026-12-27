@@ -37,6 +37,7 @@ const showcases = defineCollection({
     summary: z.string(),
     order: z.number(),
     demo: z.string(), // folder under /demos/
+    size: z.string().default('1 MB'), // of the demo's download, roughly
     repo: z.string().url(),
     tags: z.array(z.string()),
     poster: z.string().optional(), // /posters/<name>.png, also the no-WebGPU fallback

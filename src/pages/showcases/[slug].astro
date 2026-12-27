@@ -20,7 +20,7 @@ const short = (sha: string) => sha.slice(0, 7);
     <p class="back"><a href={`${base}/#showcases`}>← All showcases</a></p>
     <h1>{d.title}</h1>
     <p class="lead muted">{d.summary}</p>
-    <DemoCanvas app={d.demo} title={d.title} poster={d.poster} repo={d.repo} webgl={build?.backends?.includes('webgl2')} />
+    <DemoCanvas app={d.demo} title={d.title} poster={d.poster} size={d.size} repo={d.repo} webgl={build?.backends?.includes('webgl2')} />
     {build && (
       <p class="build muted">
         Demo built from <a href={`https://github.com/Topxic/showcases/commit/${build.showcasesCommit}`}>showcases@{short(build.showcasesCommit)}</a>
